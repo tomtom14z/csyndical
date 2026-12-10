@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block entete %}{% url 'documents' as r %}{% include "devis/_entete.html" with titre="Ajouter un document" retour=r %}{% endblock %}
+{% block contenu %}
+{% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+{% if remplace %}<p class="intro">Nouvelle version de « {{ remplace.titre }} ». L'ancienne reste consultable.</p>{% endif %}
+<form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:1em">{% csrf_token %}
+{% if remplace %}<input type="hidden" name="remplace" value="{{ remplace.pk }}">{% endif %}
+<div><label class="label" for="t">Titre</label><input id="t" class="field" name="titre" value="{{ remplace.titre|default:'' }}" required></div>
+<div><label class="label" for="c">Catégorie</label><select id="c" class="field" name="categorie">{% for v, l in categories %}<option value="{{ v }}" {% if remplace.categorie == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div><label class="label" for="d">Date du document</label><input id="d" class="field" type="date" name="date_document"></div>
+<div class="complet-seul"><label class="label" for="v">Valable jusqu'au (facultatif)</label><input id="v" class="field" type="date" name="valide_jusqua"></div>
+<div><label class="label" for="f">Fichier</label><input id="f" class="field" type="file" name="fichier" required></div>
+<button class="btn btn-primary">Ajouter</button></form>
+{% endblock %}

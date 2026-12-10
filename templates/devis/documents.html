@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block entete %}{% include "devis/_entete.html" with titre="Documents" %}{% endblock %}
+{% block contenu %}
+<a class="btn btn-primary" href="{% url 'ajouter_document' %}">Ajouter un document</a>
+<form method="get" class="row2" style="align-items:flex-end"><div style="flex:3"><label class="label" for="q">Chercher</label><input id="q" class="field" type="search" name="q" value="{{ q }}"></div><button class="btn" style="flex:1">Chercher</button></form>
+<form method="get"><label class="label" for="c">Catégorie</label><select id="c" class="field" name="categorie" onchange="this.form.submit()"><option value="">Toutes</option>{% for v, l in categories %}<option value="{{ v }}" {% if categorie == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form>
+<nav class="list">{% for d in documents %}<a class="row" href="{% url 'fichier_document' d.pk %}" target="_blank"><span class="row-text"><strong>{{ d.titre }}</strong><span class="meta">{{ d.get_categorie_display }}{% if d.date_document %} · {{ d.date_document|date:"j F Y" }}{% endif %}{% if d.remplace %} · nouvelle version{% endif %}{% if d.valide_jusqua %} · valable jusqu'au {{ d.valide_jusqua|date:"j/m/Y" }}{% endif %}</span></span></a>
+<a class="meta complet-seul" style="padding:0 1em .6em" href="{% url 'ajouter_document' %}?remplace={{ d.pk }}">Ajouter une nouvelle version</a>
+{% empty %}<p class="row">Aucun document.</p>{% endfor %}</nav>
+<p class="meta">Pour poser une question sur ces documents, écrivez « @assistant » suivi de votre question dans une discussion.</p>
+{% endblock %}

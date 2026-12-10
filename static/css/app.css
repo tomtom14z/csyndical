@@ -129,3 +129,6 @@ textarea.field{min-height:5em;resize:vertical}
 .spinner{display:none}
 .composer .row2 label.btn{flex:0 0 auto;width:auto}
 .composer textarea.field{min-height:2.9em}
+[hidden]{display:none !important}
+.b-ai{background:var(--ia-fond);border:1px solid var(--ia-bord);border-bottom-left-radius:6px}
+.table-defile{overflow-x:auto}

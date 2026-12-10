@@ -9,12 +9,20 @@
 </header>
 {% endblock %}
 {% block contenu %}
+<details class="card complet-seul"><summary style="cursor:pointer;font-weight:700">Demander à l'assistant</summary>
+  <div class="row2" style="margin-top:.6em">
+  <button class="btn btn-small" form="ia-resume">Résumer la discussion</button>
+  <button class="btn btn-small" form="ia-questions">Repérer les questions pour le syndic</button></div>
+  <p class="meta">Ou écrivez « @assistant » suivi de votre question.</p></details>
+<form id="ia-resume" method="post" action="{% url 'demander_assistant' discussion.pk 'resumer' %}">{% csrf_token %}</form>
+<form id="ia-questions" method="post" action="{% url 'demander_assistant' discussion.pk 'reperer_questions' %}">{% csrf_token %}</form>
 <div id="fil">{% include "discussions/_fil.html" %}</div>
 <form class="composer" method="post" enctype="multipart/form-data" hx-post="{% url 'discussion' discussion.pk %}" hx-target="#fil" hx-encoding="multipart/form-data" hx-on::after-request="if(event.detail.successful){this.reset();window.scrollTo(0,document.body.scrollHeight)}">
   {% csrf_token %}
   {% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
   <div class="row2">
     <a class="btn btn-small" href="{% url 'proposer' discussion.pk %}">Proposer un vote</a>
+    <a class="btn btn-small" href="{% url 'ajouter_devis' %}?discussion={{ discussion.pk }}">Ajouter un devis</a>
   </div>
   {% if cite %}<p class="meta citation">En réponse à {{ cite.auteur.prenom }} : {{ cite.texte|truncatechars:80 }}</p><input type="hidden" name="cite" value="{{ cite.pk }}">{% endif %}
   <label class="sr" for="message">Votre message</label>

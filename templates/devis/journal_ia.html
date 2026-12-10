@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block entete %}{% include "devis/_entete.html" with titre="Journal de l'assistant" %}{% endblock %}
+{% block contenu %}
+<section class="card"><p><strong>Ce mois-ci : {{ budget.depense|floatformat:2 }} € sur {{ budget.plafond }} €</strong> ({{ budget.pourcentage }} %).</p>
+<p class="meta">L'assistant est {% if budget.actif %}activé{% else %}<strong>désactivé</strong>{% endif %}.</p>
+{% if user.est_admin_technique %}<form method="post" action="{% url 'basculer_assistant' %}">{% csrf_token %}<button class="btn {% if budget.actif %}btn-danger{% endif %}">{% if budget.actif %}Désactiver l'assistant{% else %}Réactiver l'assistant{% endif %}</button></form>{% endif %}</section>
+<p class="intro">Tout ce qu'on demande à l'assistant est noté ici, et visible par tous les membres.</p>
+<ul class="list">{% for r in requetes %}<li class="row"><span class="row-text"><strong>{{ r.get_fonction_display|default:r.fonction }} · {{ r.membre.prenom|default:"automatique" }}</strong>
+<span class="meta">{{ r.quand|date:"j/m H:i" }} · {{ r.cout_eur|floatformat:3 }} €{% if r.erreur %} · erreur : {{ r.erreur }}{% endif %}</span>
+<details class="complet-seul"><summary>Voir</summary><p class="meta">{{ r.demande|truncatechars:600 }}</p><p>{{ r.reponse|truncatechars:1500|linebreaksbr }}</p></details></span></li>
+{% empty %}<li class="row">Rien pour l'instant.</li>{% endfor %}</ul>
+{% endblock %}

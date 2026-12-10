@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% if d.discussion %}{{ d.discussion.get_absolute_url }}{% else %}{% url 'liste_devis' %}{% endif %}">‹ Retour</a><span class="badge">{{ d.get_type_display }}{% if d.statut != "recu" %} · {{ d.get_statut_display }}{% endif %}</span><h1 class="title">{{ d.prestataire|default:"Fournisseur à préciser" }}</h1><p class="meta">{{ d.objet }} · dossier {{ d.dossier }}</p></header>{% endblock %}
+{% block contenu %}
+{% for a in d.depassements %}<p class="warnbox">{{ a }}</p>{% endfor %}
+{% if d.verifie_par %}<p class="done">Fiche vérifiée par {{ d.verifie_par.prenom }} le {{ d.verifie_le|date:"j F" }}.</p>
+{% elif d.analyse %}<p class="warnbox">Fiche remplie par l'assistant : un membre doit la vérifier.</p>
+{% else %}<p class="intro">L'assistant lit le document. Rechargez la page dans quelques minutes.</p>{% endif %}
+{% if d.fichier %}<a class="btn" href="{% url 'fichier_devis' d.pk %}" target="_blank">Voir le document</a>{% endif %}
+{% if modifier %}
+<form method="post" class="card" style="gap:.8em">{% csrf_token %}
+  <div><label class="label" for="p">Fournisseur</label><input id="p" class="field" name="prestataire" value="{{ d.prestataire.nom|default:'' }}"></div>
+  <div><label class="label" for="objet">Objet</label><input id="objet" class="field" name="objet" value="{{ d.objet }}"></div>
+  <div class="row2"><div><label class="label" for="ht">Montant HT</label><input id="ht" class="field" name="montant_ht" inputmode="decimal" value="{{ d.montant_ht|default:'' }}"></div>
+  <div><label class="label" for="ttc">Montant TTC</label><input id="ttc" class="field" name="montant_ttc" inputmode="decimal" value="{{ d.montant_ttc|default:'' }}"></div></div>
+  <div class="row2"><div><label class="label" for="tva">TVA (€)</label><input id="tva" class="field" name="tva" inputmode="decimal" value="{{ d.tva|default:'' }}"></div>
+  <div><label class="label" for="tt">Taux</label><input id="tt" class="field" name="taux_tva" value="{{ d.taux_tva }}"></div></div>
+  <div><label class="label" for="date">Date</label><input id="date" class="field" type="date" name="date_document" value="{{ d.date_document|date:'Y-m-d' }}"></div>
+  <div><label class="label" for="validite">Durée de validité</label><input id="validite" class="field" name="validite" value="{{ d.validite }}"></div>
+  <div><label class="label" for="acompte">Acompte demandé</label><input id="acompte" class="field" name="acompte" value="{{ d.acompte }}"></div>
+  <div><label class="label" for="delai">Délai d'exécution</label><input id="delai" class="field" name="delai" value="{{ d.delai }}"></div>
+  <div><label class="label" for="gar">Garanties et assurances</label><textarea id="gar" class="field" name="garanties">{{ d.garanties }}</textarea></div>
+  <div><label class="label" for="cp">Conditions de paiement</label><textarea id="cp" class="field" name="conditions_paiement">{{ d.conditions_paiement }}</textarea></div>
+  <button class="btn btn-primary">Enregistrer (fiche vérifiée)</button><a class="btn" href="{{ d.get_absolute_url }}">Annuler</a>
+</form>
+{% else %}
+<section class="card"><dl class="kv">
+  <dt>Montant TTC</dt><dd>{{ d.montant_ttc|default:"?" }} €</dd><dt>Montant HT</dt><dd>{{ d.montant_ht|default:"?" }} €</dd>
+  <dt>TVA</dt><dd>{{ d.tva|default:"?" }} € {{ d.taux_tva }}</dd><dt>Date</dt><dd>{{ d.date_document|date:"j F Y"|default:"?" }}</dd>
+  <dt>Validité</dt><dd>{{ d.validite|default:"?" }}</dd><dt>Acompte</dt><dd>{{ d.acompte|default:"?" }}</dd><dt>Délai</dt><dd>{{ d.delai|default:"?" }}</dd>
+  {% if d.prestataire.siret %}<dt>SIRET</dt><dd>{{ d.prestataire.siret }}</dd>{% endif %}</dl>
+  {% if d.garanties %}<p><strong>Garanties :</strong> {{ d.garanties }}</p>{% endif %}
+  {% if d.conditions_paiement %}<p><strong>Paiement :</strong> {{ d.conditions_paiement }}</p>{% endif %}
+</section>
+{% if d.lignes %}<section class="card complet-seul"><h2 class="sec">Détail</h2><table class="table">{% for l in d.lignes %}<tr><td>{{ l.libelle }}</td><td>{{ l.quantite }}</td><td style="text-align:right">{{ l.montant_ht }} €</td></tr>{% endfor %}</table></section>{% endif %}
+{% if d.analyse %}<section class="b-ai card"><p class="meta">Analyse automatique, à vérifier — pas un avis juridique</p><p>{{ d.analyse.resume }}</p>
+<ul>{% if d.analyse.calculs_justes %}<li>Les calculs sont justes.</li>{% else %}<li><strong>Attention : erreur de calcul.</strong></li>{% endif %}{% for p in d.analyse.points %}<li>{{ p }}</li>{% endfor %}</ul></section>{% endif %}
+{% if not d.verifie_par and d.analyse %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="verifier"><button class="btn btn-primary">J'ai vérifié : la fiche est juste</button></form>{% endif %}
+<a class="btn" href="?modifier=1">Corriger la fiche</a>
+{% if d.type == "devis" %}
+<a class="btn" href="{% url 'comparer_devis' d.dossier_id %}">Comparer avec les autres devis</a>
+<form method="post" class="complet-seul">{% csrf_token %}<input type="hidden" name="action" value="statut">
+<label class="label" for="st">Statut</label><div class="row2"><select id="st" class="field" name="statut">{% for v, l in statuts %}<option value="{{ v }}" {% if d.statut == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="btn">Changer</button></div></form>
+{% elif d.devis_accepte %}<a class="btn" href="{{ d.devis_accepte.get_absolute_url }}">Voir le devis accepté</a>{% endif %}
+<form method="post" class="complet-seul">{% csrf_token %}<input type="hidden" name="action" value="analyser"><button class="btn">Demander une nouvelle analyse</button></form>
+{% endif %}
+{% endblock %}

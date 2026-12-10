@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block entete %}{% include "devis/_entete.html" with titre="Ajouter un devis ou une facture" %}{% endblock %}
+{% block contenu %}
+{% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+<p class="intro">Envoyez le PDF, ou prenez le document papier en photo. L'assistant remplit la fiche, puis un membre la vérifie.</p>
+<form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:1em">{% csrf_token %}
+  {% if discussion %}<input type="hidden" name="discussion" value="{{ discussion.pk }}"><p class="meta">Discussion : {{ discussion.titre }}</p>{% endif %}
+  <fieldset style="border:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.5em"><legend class="label">C'est…</legend>
+    <label class="opt"><input type="radio" name="type" value="devis" {% if type != "facture" %}checked{% endif %} onchange="document.getElementById('lie').hidden=true"><span class="opt-text"><strong>Un devis</strong></span></label>
+    <label class="opt"><input type="radio" name="type" value="facture" {% if type == "facture" %}checked{% endif %} onchange="document.getElementById('lie').hidden=false"><span class="opt-text"><strong>Une facture</strong></span></label>
+  </fieldset>
+  <div id="lie" {% if type != "facture" %}hidden{% endif %}><label class="label" for="da">Devis accepté correspondant</label>
+    <select id="da" class="field" name="devis_accepte"><option value="">Aucun</option>{% for r in retenus %}<option value="{{ r.pk }}">{{ r }}</option>{% endfor %}</select></div>
+  {% if not discussion %}<div><label class="label" for="dossier">Dossier</label><select id="dossier" class="field" name="dossier" required><option value="">Choisir</option>{% for x in dossiers %}<option value="{{ x.pk }}">{{ x }}</option>{% endfor %}</select></div>{% endif %}
+  <div><label class="label" for="fichier">Le document</label><input id="fichier" class="field" type="file" name="fichier" accept="application/pdf,image/*" capture="environment" required></div>
+  <button class="btn btn-primary">Ajouter</button>
+</form>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'liste_devis' %}?dossier={{ dossier.pk }}">‹ Retour</a><h1 class="title">Comparer les devis</h1><p class="meta">Dossier {{ dossier }}</p></header>{% endblock %}
+{% block contenu %}
+{% if devis|length < 2 %}<p class="intro">Il faut au moins deux devis pour comparer.</p>{% else %}
+{% if moins_cher %}<p class="intro">Le moins cher : <strong>{{ moins_cher.prestataire }}</strong>, {{ moins_cher.montant_ttc }} € TTC. Le moins cher n'est pas toujours le meilleur : regardez aussi les garanties et les délais.</p>{% endif %}
+<div class="table-defile"><table class="table">
+<tr><th></th>{% for d in devis %}<th><a href="{{ d.get_absolute_url }}">{{ d.prestataire|default:"?" }}</a></th>{% endfor %}</tr>
+{% for titre, valeurs in lignes %}<tr><th>{{ titre }}</th>{% for v in valeurs %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+</table></div>
+<form method="post">{% csrf_token %}<button class="btn">Demander l'avis de l'assistant</button></form>
+<a class="btn btn-primary" href="{% url 'soumettre_devis' dossier.pk %}">Soumettre au vote</a>
+{% endif %}
+{% endblock %}

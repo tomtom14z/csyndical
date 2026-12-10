@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.discussions",
     "apps.votes",
+    "apps.assistant",
+    "apps.devis",
 ]
 
 MIDDLEWARE = [
@@ -127,6 +129,11 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "cs@localhost")
 # Pièces jointes : 20 Mo maximum (cahier des charges).
 TAILLE_MAX_PIECE_JOINTE = int(env("TAILLE_MAX_PIECE_JOINTE_MO", "20")) * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+
+# Assistant IA (API d'Anthropic)
+ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", "")
+ASSISTANT_MODELE = env("ASSISTANT_MODELE", "claude-opus-5-5")
+TAUX_USD_EUR = float(env("TAUX_USD_EUR", "0.92"))
 
 # File de tâches : clôture des votes, relances, envois de mails.
 Q_CLUSTER = {

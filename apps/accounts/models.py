@@ -52,6 +52,7 @@ class Membre(AbstractBaseUser, PermissionsMixin):
     notif_canal = models.CharField("comment être prévenu", max_length=10, choices=CANAUX, default="email")
     notif_frequence = models.CharField("à quelle fréquence", max_length=10, choices=FREQUENCES, default="chaque")
     premiere_connexion_faite = models.BooleanField(default=False)
+    est_assistant = models.BooleanField(default=False, editable=False)
 
     objects = MembreManager()
 
@@ -77,6 +78,15 @@ class Membre(AbstractBaseUser, PermissionsMixin):
     @property
     def is_staff(self):
         return self.est_admin_technique and self.is_active
+
+    @classmethod
+    def assistant(cls):
+        """Compte système de l'assistant IA : il écrit dans les discussions, ne se connecte jamais, ne vote pas."""
+        m, _ = cls.objects.get_or_create(
+            email="assistant@systeme.invalid",
+            defaults={"prenom": "Assistant", "is_active": False, "est_assistant": True, "password": "!"},
+        )
+        return m
 
     def roles(self):
         r = []

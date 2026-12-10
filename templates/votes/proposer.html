@@ -14,6 +14,7 @@
   </fieldset>
   <div id="bloc-options" {% if data.procedure != "options" and data.procedure != "sondage" %}hidden{% endif %} style="display:flex;flex-direction:column;gap:.5em">
     <p class="label">Les possibilités</p>
+    {% for o in options_remplies %}<input class="field" name="options" value="{{ o }}" aria-label="Possibilité {{ forloop.counter }}">{% endfor %}
     {% for i in options_vides %}<input class="field" name="options" aria-label="Possibilité {{ forloop.counter }}" placeholder="Possibilité {{ forloop.counter }}">{% endfor %}
   </div>
   <div><label class="label" for="echeance">Fin du vote (à 20 h)</label><input id="echeance" class="field" type="date" name="echeance" min="{{ echeance_min }}" value="{{ data.echeance|default:echeance_defaut }}">

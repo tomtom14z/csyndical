@@ -14,6 +14,14 @@ class Reglages(models.Model):
     mandat_porte_parole_mois = models.PositiveSmallIntegerField("mandat du porte-parole (mois)", default=6)
     heures_calmes_debut = models.TimeField("début des heures calmes", default="21:00")
     heures_calmes_fin = models.TimeField("fin des heures calmes", default="08:00")
+    # Assistant IA
+    assistant_actif = models.BooleanField("assistant activé", default=True)
+    budget_ia_mensuel_eur = models.PositiveSmallIntegerField("budget mensuel de l'assistant (€)", default=15)
+    alerte_budget_mois = models.CharField(max_length=7, blank=True, editable=False)
+    # Seuils votés en AG (0 = pas de seuil)
+    seuil_consultation_cs = models.PositiveIntegerField("seuil de consultation obligatoire du CS (€ TTC)", default=0)
+    seuil_mise_en_concurrence = models.PositiveIntegerField("seuil de mise en concurrence obligatoire (€ TTC)",
+                                                            default=0)
 
     class Meta:
         verbose_name = "réglages de la résidence"

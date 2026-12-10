@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block entete %}{% include "devis/_entete.html" with titre="Devis et factures" %}{% endblock %}
+{% block contenu %}
+<a class="btn btn-primary" href="{% url 'ajouter_devis' %}">Ajouter un devis ou une facture</a>
+<form method="get"><label class="label" for="dossier">Dossier</label>
+<select id="dossier" class="field" name="dossier" onchange="this.form.submit()"><option value="">Tous les dossiers</option>
+{% for x in dossiers %}<option value="{{ x.pk }}" {% if dossier == x.pk|stringformat:"s" %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></form>
+{% if dossier %}<div class="row2"><a class="btn" href="{% url 'comparer_devis' dossier %}">Comparer les devis</a></div>{% endif %}
+<nav class="list">{% for d in devis %}
+<a class="row" href="{{ d.get_absolute_url }}"><span class="row-text"><strong>{{ d.prestataire|default:"Fournisseur à préciser" }}</strong>
+<span class="meta">{{ d.get_type_display }} · {{ d.dossier }}{% if d.montant_ttc %} · {{ d.montant_ttc }} € TTC{% endif %}</span>
+<span class="meta">{% if d.verifie_par %}Vérifié par {{ d.verifie_par.prenom }}{% elif d.analyse %}À vérifier{% else %}Analyse en cours…{% endif %}{% if d.statut != "recu" %} · {{ d.get_statut_display }}{% endif %}</span></span><span class="chev"></span></a>
+{% empty %}<p class="row">Pas encore de devis.</p>{% endfor %}</nav>
+{% endblock %}

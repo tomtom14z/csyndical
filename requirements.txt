@@ -6,3 +6,5 @@ dj-database-url>=2.3
 gunicorn>=23
 whitenoise>=6.8
 pillow>=11
+anthropic>=2.19
+pypdf>=5

@@ -1,0 +1,4 @@
+Bonjour {{ membre.prenom }},
+
+L'assistant a utilisé {{ etat.depense }} € sur les {{ etat.plafond }} € prévus ce mois-ci (plus de 80 %).
+Au-delà du plafond, il s'arrête jusqu'au mois prochain.

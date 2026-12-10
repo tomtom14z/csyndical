@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block entete %}{% include "devis/_entete.html" with titre="Prestataires" %}{% endblock %}
+{% block contenu %}
+<nav class="list">{% for p in prestataires %}<a class="row" href="{{ p.get_absolute_url }}"><span class="row-text"><strong>{{ p.nom }}</strong><span class="meta">{{ p.metier|default:"" }} {{ p.telephone }}</span></span><span class="chev"></span></a>
+{% empty %}<p class="row">Les prestataires s'ajoutent tout seuls avec les devis.</p>{% endfor %}</nav>
+{% endblock %}

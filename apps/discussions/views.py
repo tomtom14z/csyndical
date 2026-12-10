@@ -105,6 +105,9 @@ def detail(request, pk):
             with transaction.atomic():
                 m = _publier(d, request.user, texte or "(pièce jointe)", pieces, cite)
                 transaction.on_commit(lambda: notifier_message(m))
+                if "@assistant" in m.texte.lower():
+                    from apps.assistant.fonctions import lancer
+                    transaction.on_commit(lambda: lancer("repondre", m.pk, discussion_id=d.pk))
             if request.htmx:
                 return render(request, "discussions/_fil.html", {"discussion": d, "jours": _fil(d), "today": timezone.localdate()})
             return redirect(d)

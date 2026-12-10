@@ -1,0 +1,2 @@
+{% extends "emails/_base.html" %}
+{% block corps %}<p style="margin-top:0">Bonjour {{ membre.prenom }},</p><p>L'assistant a utilisé {{ etat.depense }} € sur les {{ etat.plafond }} € prévus ce mois-ci (plus de 80 %).</p><p>Au-delà du plafond, il s'arrête jusqu'au mois prochain. Vous pouvez le désactiver ou changer le plafond dans l'administration.</p>{% endblock %}

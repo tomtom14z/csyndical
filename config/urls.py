@@ -6,6 +6,7 @@ from django.urls import path
 from django.views.static import serve
 
 from apps.accounts import views as comptes
+from apps.devis import views as devis
 from apps.discussions import views as disc
 from apps.residence import views as res
 from apps.votes import views as votes
@@ -46,6 +47,21 @@ urlpatterns = [
     path("v/<str:jeton>/", votes.vote_email, name="vote_email"),
     path("decisions/", votes.registre, name="registre"),
     path("decisions/<str:numero>/", votes.decision, name="decision"),
+    # Devis, documents, assistant (lot 2)
+    path("devis/", devis.liste, name="liste_devis"),
+    path("devis/ajouter/", devis.ajouter, name="ajouter_devis"),
+    path("devis/<int:pk>/", devis.fiche, name="devis"),
+    path("devis/<int:pk>/fichier/", devis.fichier, name="fichier_devis"),
+    path("devis/comparer/<int:dossier_pk>/", devis.comparer, name="comparer_devis"),
+    path("devis/vote/<int:dossier_pk>/", devis.soumettre_au_vote, name="soumettre_devis"),
+    path("prestataires/", devis.prestataires, name="prestataires"),
+    path("prestataires/<int:pk>/", devis.prestataire, name="prestataire"),
+    path("documents/", devis.documents, name="documents"),
+    path("documents/ajouter/", devis.ajouter_document, name="ajouter_document"),
+    path("documents/<int:pk>/", devis.fichier, {"modele": "document"}, name="fichier_document"),
+    path("assistant/", devis.journal_ia, name="journal_ia"),
+    path("assistant/basculer/", devis.basculer_assistant, name="basculer_assistant"),
+    path("assistant/<int:discussion_pk>/<str:fonction>/", devis.demander, name="demander_assistant"),
     path("admin/", admin.site.urls),
 ]
 

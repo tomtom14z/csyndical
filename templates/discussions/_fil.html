@@ -5,11 +5,11 @@
   {% for it in j.items %}
     {% if it.genre == "message" %}{% with m=it.obj %}
     <article class="{% if m.auteur_id == user.pk %}out{% else %}in{% endif %} {% if it.suite %}suite{% endif %}" id="m{{ m.pk }}">
-      {% if m.auteur_id != user.pk and not it.suite %}<p class="name" style="color:{{ m.auteur_id|couleur }}">{{ m.auteur.prenom }}</p>{% endif %}
+      {% if m.auteur_id != user.pk and not it.suite %}<p class="name" style="color:{% if m.auteur.est_assistant %}var(--ia){% else %}{{ m.auteur_id|couleur }}{% endif %}">{{ m.auteur.prenom }}</p>{% endif %}
       {% if m.retire %}
         <div class="b b-retire"><p>Message retiré</p></div>
       {% else %}
-      <div class="b {% if m.auteur_id == user.pk %}b-out{% else %}b-in{% endif %}">
+      <div class="b {% if m.auteur_id == user.pk %}b-out{% elif m.auteur.est_assistant %}b-ai{% else %}b-in{% endif %}">
         {% if m.cite %}<p class="citation">{{ m.cite.auteur.prenom }} : {{ m.cite.texte|truncatechars:80 }}</p>{% endif %}
         {{ m.texte|mise_en_forme }}
         {% for v in m.videos_youtube %}<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{{ v }}" title="Vidéo YouTube" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>{% endfor %}

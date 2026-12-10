@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block entete %}{% url 'prestataires' as r %}{% include "devis/_entete.html" with titre=p.nom retour=r %}{% endblock %}
+{% block contenu %}
+<form method="post" class="card" style="gap:.7em">{% csrf_token %}
+<div><label class="label" for="n">Nom</label><input id="n" class="field" name="nom" value="{{ p.nom }}"></div>
+<div><label class="label" for="m">Métier</label><input id="m" class="field" name="metier" value="{{ p.metier }}"></div>
+<div><label class="label" for="t">Téléphone</label><input id="t" class="field" name="telephone" value="{{ p.telephone }}"></div>
+<div><label class="label" for="e">Email</label><input id="e" class="field" name="email" value="{{ p.email }}"></div>
+<div class="complet-seul"><label class="label" for="s">SIRET</label><input id="s" class="field" name="siret" value="{{ p.siret }}"></div>
+<div><label class="label" for="no">Notes des membres (interventions, incidents)</label><textarea id="no" class="field" name="notes" rows="4">{{ p.notes }}</textarea></div>
+<button class="btn btn-primary">Enregistrer</button></form>
+<h2 class="sec">Devis et factures</h2>
+<nav class="list">{% for d in devis %}<a class="row" href="{{ d.get_absolute_url }}"><span class="row-text"><strong>{{ d.objet|default:d.get_type_display }}</strong><span class="meta">{{ d.dossier }} · {{ d.montant_ttc|default:"?" }} € · {{ d.get_statut_display }}</span></span></a>{% empty %}<p class="row">Aucun.</p>{% endfor %}</nav>
+{% endblock %}

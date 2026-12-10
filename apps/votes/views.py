@@ -32,7 +32,7 @@ def _contexte_vote(prop, membre):
 def proposer(request, discussion_pk):
     d = get_object_or_404(Discussion, pk=discussion_pk)
     erreur = None
-    data = request.POST if request.method == "POST" else {}
+    data = request.POST if request.method == "POST" else request.GET
     if request.method == "POST":
         try:
             jour = datetime.strptime(data.get("echeance", ""), "%Y-%m-%d").date()
@@ -56,7 +56,8 @@ def proposer(request, discussion_pk):
     return render(request, "votes/proposer.html", {
         "discussion": d, "erreur": erreur, "data": data, "procedures": Proposition.PROCEDURES,
         "echeance_defaut": defaut.isoformat(), "echeance_min": (timezone.localdate() + timedelta(days=2)).isoformat(),
-        "options_vides": range(4),
+        "options_vides": range(max(0, 4 - len(data.getlist("options")))),
+        "options_remplies": data.getlist("options"),
     })
 
 
