@@ -1,0 +1,36 @@
+{% load fil %}
+<div class="fil">
+{% for j in jours %}
+  <p class="day">{% if j.jour == today %}Aujourd'hui{% else %}{{ j.jour|date:"l j F" }}{% endif %}</p>
+  {% for it in j.items %}
+    {% if it.genre == "message" %}{% with m=it.obj %}
+    <article class="{% if m.auteur_id == user.pk %}out{% else %}in{% endif %} {% if it.suite %}suite{% endif %}" id="m{{ m.pk }}">
+      {% if m.auteur_id != user.pk and not it.suite %}<p class="name" style="color:{{ m.auteur_id|couleur }}">{{ m.auteur.prenom }}</p>{% endif %}
+      {% if m.retire %}
+        <div class="b b-retire"><p>Message retiré</p></div>
+      {% else %}
+      <div class="b {% if m.auteur_id == user.pk %}b-out{% else %}b-in{% endif %}">
+        {% if m.cite %}<p class="citation">{{ m.cite.auteur.prenom }} : {{ m.cite.texte|truncatechars:80 }}</p>{% endif %}
+        {{ m.texte|mise_en_forme }}
+        {% for v in m.videos_youtube %}<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{{ v }}" title="Vidéo YouTube" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>{% endfor %}
+        {% for p in m.pieces.all %}
+          {% if p.est_image %}<a class="att" href="{% url 'piece' p.pk %}"><img src="{% url 'piece' p.pk %}" alt="{{ p.nom }}" loading="lazy"></a>
+          {% else %}<a class="att" href="{% url 'piece' p.pk %}" target="_blank" rel="noopener"><span class="att-text"><strong>{{ p.nom }}</strong><span class="meta">{% if p.est_pdf %}PDF{% else %}Document{% endif %}, {{ p.taille_lisible }}</span></span></a>{% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+      <p class="time">{{ m.cree_le|time:"H\hi" }}{% if m.par_email %} · envoyé par mail{% endif %}{% if m.modifie_le and not m.retire %} · <details style="display:inline"><summary style="display:inline;cursor:pointer;text-decoration:underline">modifié</summary>{% for r in m.revisions.all %}<span class="meta"> avant : « {{ r.texte|truncatechars:120 }} »</span>{% endfor %}</details>{% endif %}
+      {% if not m.retire %}
+        <span class="reactions" id="r{{ m.pk }}">{% include "discussions/_reactions.html" %}</span>
+        <a href="?citer={{ m.pk }}#message">Répondre</a>
+        {% if m.auteur_id == user.pk %}<a href="{% url 'modifier_message' m.pk %}">Modifier</a><a href="{% url 'retirer_message' m.pk %}">Retirer</a>{% endif %}
+      {% endif %}</p>
+    </article>
+    {% endwith %}{% elif it.genre == "vote" %}
+    <a class="evt" href="{{ it.obj.get_absolute_url }}"><span>{{ it.obj.auteur.prenom }} a proposé un vote : <strong>{{ it.obj.titre }}</strong>.{% if it.obj.est_ouverte %} Donner mon avis{% endif %}</span></a>
+    {% else %}
+    <a class="evt" href="{{ it.obj.get_absolute_url }}"><span>Vote terminé : <strong>{{ it.obj.get_statut_display }}</strong> · {{ it.obj.titre }}</span></a>
+    {% endif %}
+  {% endfor %}
+{% endfor %}
+</div>

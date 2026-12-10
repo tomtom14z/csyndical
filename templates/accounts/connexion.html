@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titre %}Se connecter{% endblock %}
+{% block contenu %}
+<p class="meta">{{ reglages.nom_affiche }}</p>
+<h1 class="title">Se connecter</h1>
+{% if etape == "email" %}
+<p class="intro">Pas de mot de passe à retenir. Indiquez votre adresse email : nous vous envoyons un lien pour entrer.</p>
+<form method="post" style="display:flex;flex-direction:column;gap:.8em">{% csrf_token %}
+  <input type="hidden" name="action" value="lien">
+  <div><label class="label" for="em">Votre adresse email</label>
+  <input id="em" class="field" type="email" name="email" autocomplete="email" required value="{{ email }}"></div>
+  <button class="btn btn-primary">Recevoir mon lien</button>
+</form>
+{% else %}
+<section class="done" role="status">
+  <p style="font-weight:700;font-size:1.1em">Regardez vos emails</p>
+  <p>Si l'adresse {{ email }} est celle d'un membre, nous venons de lui envoyer un message. Touchez le bouton « Entrer » dans ce message.</p>
+</section>
+<p class="meta">Le lien ne marche pas ? Le même message contient un code à 6 chiffres.</p>
+<form method="post" style="display:flex;flex-direction:column;gap:.8em">{% csrf_token %}
+  <input type="hidden" name="action" value="code"><input type="hidden" name="email" value="{{ email }}">
+  <div><label class="label" for="code">Code à 6 chiffres</label>
+  <input id="code" class="field" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="font-size:1.5em;letter-spacing:.3em;text-align:center" required></div>
+  <button class="btn btn-primary">Valider le code</button>
+</form>
+<a class="btn" href="{% url 'connexion' %}">Changer d'adresse email</a>
+{% endif %}
+<a class="btn" href="{% url 'aide' %}">Besoin d'aide ?</a>
+{% endblock %}

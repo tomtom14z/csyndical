@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block contenu %}
+<p class="meta">{{ reglages.nom_affiche }}</p>
+{% if valide %}
+<h1 class="title">Bienvenue</h1>
+<p class="intro">Touchez le bouton pour entrer. Vous resterez connecté sur cet appareil.</p>
+<form method="post">{% csrf_token %}<button class="btn btn-primary">Entrer</button></form>
+{% else %}
+<h1 class="title">Ce lien n'est plus valable</h1>
+<p class="intro">Un lien ne sert qu'une fois et pendant 20 minutes. Demandez-en un nouveau : c'est immédiat.</p>
+<a class="btn btn-primary" href="{% url 'connexion' %}">Recevoir un nouveau lien</a>
+{% endif %}
+{% endblock %}

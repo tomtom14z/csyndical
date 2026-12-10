@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titre %}{{ p.titre }}{% endblock %}
+{% block entete %}
+<header class="top">
+  <a class="back" href="{{ p.discussion.get_absolute_url }}">‹ Retour à la discussion</a>
+  <span class="badge">{{ p.get_procedure_display }}</span>
+  <h1 class="title">{{ p.titre }}</h1>
+</header>
+{% endblock %}
+{% block contenu %}
+<div class="colonnes">
+<div style="display:flex;flex-direction:column;gap:.9em">
+<section class="card" aria-label="La proposition">
+  {{ p.texte|linebreaks }}
+  <p class="meta">Proposée par {{ p.auteur.prenom }} le {{ p.ouverte_le|date:"j F" }}{% if p.version > 1 %} · version {{ p.version }}{% endif %}</p>
+  {% if p.precedente %}<p class="meta"><a href="{{ p.precedente.get_absolute_url }}">Voir la version précédente</a></p>{% endif %}
+  {% if p.statut == "remplacee" and p.suivante %}<p class="warnbox">Cette proposition a été remplacée. <a href="{{ p.suivante.get_absolute_url }}">Voir la nouvelle version</a></p>{% endif %}
+</section>
+<div class="facts">
+  {% if p.est_ouverte %}<p>Fin du vote {{ p.echeance|date:"l j F à H\h" }}{% if p.urgence %} <strong>(urgence)</strong>{% endif %}</p>{% endif %}
+  <p>{{ nb_reponses }} membre{{ nb_reponses|pluralize }} sur {{ nb_membres }} {{ nb_reponses|pluralize:"a,ont" }} répondu.
+    {% if nb_reponses >= quorum %}C'est assez pour que la décision compte.{% else %}Il faut au moins {{ quorum }} réponses.{% endif %}</p>
+  {% if p.est_ouverte and p.resultats_masques %}<p>Personne ne voit les réponses des autres avant la fin du vote.</p>{% endif %}
+  {% if p.secret %}<p>Vote secret : {{ p.justification_secret }}</p>{% endif %}
+</div>
+</div>
+<div id="bloc-vote">{% include "votes/_bloc_vote.html" %}</div>
+</div>
+{% if p.est_ouverte %}
+<details class="card"><summary style="cursor:pointer;font-weight:700">Autres actions</summary>
+  <div style="display:flex;flex-direction:column;gap:.6em;margin-top:.6em">
+  {% if p.auteur_id == user.pk %}<a class="btn" href="{% url 'amender' p.pk %}">Modifier ma proposition</a>{% endif %}
+  <a class="btn" href="{% url 'urgence' p.pk %}">C'est urgent</a>
+  </div>
+</details>
+{% elif p.statut == "objection" and p.auteur_id == user.pk %}
+<a class="btn btn-primary" href="{% url 'amender' p.pk %}">Modifier ma proposition pour tenir compte des oppositions</a>
+{% endif %}
+{% if p.decision %}<a class="btn" href="{{ p.decision.get_absolute_url }}">Voir la décision {{ p.decision.numero }}</a>{% endif %}
+{% endblock %}

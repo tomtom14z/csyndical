@@ -1,0 +1,8 @@
+Django>=5.2,<5.3
+django-htmx>=1.21
+django-q2>=1.7
+psycopg[binary]>=3.2
+dj-database-url>=2.3
+gunicorn>=23
+whitenoise>=6.8
+pillow>=11

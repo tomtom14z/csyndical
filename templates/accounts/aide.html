@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top">{% if user.is_authenticated %}<a class="back" href="{% url 'menu' %}">‹ Retour</a>{% endif %}<h1 class="title">Aide</h1></header>{% endblock %}
+{% block contenu %}
+<section class="card"><h2 class="sec">Entrer dans l'appli</h2>
+<p>Pas de mot de passe. Tapez votre adresse email, puis touchez « Entrer » dans le message reçu. Si le bouton ne marche pas, recopiez le code à 6 chiffres.</p></section>
+<section class="card"><h2 class="sec">Mettre l'appli sur l'écran d'accueil</h2>
+<p><strong>iPhone :</strong> ouvrez l'appli dans Safari, touchez le bouton Partager (carré avec une flèche vers le haut), puis « Sur l'écran d'accueil ».</p>
+<p><strong>Android :</strong> ouvrez l'appli dans Chrome, touchez les trois points en haut à droite, puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».</p></section>
+<section class="card"><h2 class="sec">Donner son avis</h2>
+<p>Quand un vote est ouvert, il apparaît sur l'accueil. Choisissez votre réponse, puis « Envoyer ma réponse ». Vous pouvez la changer jusqu'à la fin du vote.</p>
+<p><strong>D'accord</strong> : vous acceptez. <strong>J'ai une réserve</strong> : vous acceptez, avec une inquiétude notée. <strong>Je m'oppose</strong> : vous bloquez, et vous devez dire pourquoi.</p></section>
+<section class="card"><h2 class="sec">Tout faire par email</h2>
+<p>Chaque email de l'appli contient de gros boutons pour voter. Vous pouvez aussi suivre les discussions par email.</p></section>
+<section class="card"><h2 class="sec">Changer la taille du texte</h2>
+<p>Menu « Toutes les rubriques », puis « Mes réglages ».</p></section>
+{% endblock %}

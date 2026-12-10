@@ -1,0 +1,12 @@
+{% extends "emails/_base.html" %}
+{% load fil %}
+{% block corps %}
+<p style="color:#4B5563;font-size:15px;margin-top:0">Dossier {{ m.discussion.dossier }} · {{ m.discussion.titre }}</p>
+<p style="margin:8px 0 4px"><strong>{{ m.auteur.nom_complet }}</strong> <span style="color:#4B5563;font-size:15px">{{ m.cree_le|date:"j F à H\hi" }}</span></p>
+<div>{{ m.texte|mise_en_forme }}</div>
+{% for pj in m.pieces.all %}<p><a href="{{ site_url }}/pieces/{{ pj.pk }}/">{{ pj.nom }}</a> ({{ pj.taille_lisible }})</p>{% endfor %}
+{% include "emails/_bouton.html" with url=site_url|add:m.discussion.get_absolute_url libelle="Répondre dans l'appli" %}
+{% if precedents %}<div style="border-top:1px solid #E3E8EE;margin-top:16px;padding-top:10px;font-size:15px;color:#4B5563">
+<p style="margin:0 0 6px">Plus tôt dans la discussion :</p>
+{% for x in precedents %}<p style="margin:4px 0"><strong>{{ x.auteur.prenom }}</strong> : {{ x.texte|truncatechars:200 }}</p>{% endfor %}</div>{% endif %}
+{% endblock %}

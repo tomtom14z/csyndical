@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block entete %}
+<header class="top">
+  <p class="meta">{{ reglages.nom_affiche }}</p>
+  <h1 class="title">Bonjour {{ user.prenom }}</h1>
+</header>
+{% endblock %}
+{% block contenu %}
+<div class="colonnes">
+<section style="display:flex;flex-direction:column;gap:.9em">
+<h2 class="sec">À faire pour vous</h2>
+{% for p in a_faire %}
+<article class="card">
+  <span class="badge badge-todo">Votre avis est attendu</span>
+  <h3 class="card-title">{{ p.titre }}</h3>
+  <p class="meta">Dossier {{ p.discussion.dossier }}</p>
+  <p class="meta">Fin du vote {{ p.echeance|date:"l j F à H\h" }}</p>
+  <p class="meta">{{ p.votes.count }} membre{{ p.votes.count|pluralize }} {{ p.votes.count|pluralize:"a,ont" }} déjà répondu</p>
+  <a class="btn btn-primary" href="{{ p.get_absolute_url }}">Donner mon avis</a>
+</article>
+{% empty %}
+<p class="intro">Rien à faire pour l'instant. Merci !</p>
+{% endfor %}
+</section>
+<section style="display:flex;flex-direction:column;gap:.9em">
+<h2 class="sec">Nouveautés</h2>
+{% if nouveautes or dernieres_decisions %}
+<nav class="list" aria-label="Nouveautés">
+  {% for d in nouveautes %}
+  <a class="row" href="{{ d.get_absolute_url }}"><span class="row-text"><strong>{{ d.titre }}</strong><span class="meta">{{ d.nb_non_lus }} nouveau{{ d.nb_non_lus|pluralize:"x" }} message{{ d.nb_non_lus|pluralize }}</span></span><span class="chev" aria-hidden="true"></span></a>
+  {% endfor %}
+  {% for dec in dernieres_decisions %}
+  <a class="row" href="{{ dec.get_absolute_url }}"><span class="row-text"><strong>{% if dec.adoptee %}Décision adoptée{% else %}Vote terminé{% endif %}</strong><span class="meta">{{ dec.intitule }}</span></span><span class="chev" aria-hidden="true"></span></a>
+  {% endfor %}
+</nav>
+{% else %}
+<p class="intro">Pas de nouveau message.</p>
+{% endif %}
+<a class="btn btn-primary" href="{% url 'nouvelle_discussion' %}">Écrire aux membres</a>
+<a class="btn" href="{% url 'menu' %}">Toutes les rubriques</a>
+</section>
+</div>
+{% endblock %}

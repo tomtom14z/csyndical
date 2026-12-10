@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'menu' %}">‹ Retour</a><h1 class="title">Votes en cours</h1></header>{% endblock %}
+{% block contenu %}
+<nav class="list">{% for p in propositions %}
+<a class="row" href="{{ p.get_absolute_url }}"><span class="row-text"><strong>{{ p.titre }}</strong><span class="meta">{% if p.pk in mes_votes %}Vous avez répondu{% else %}Votre avis est attendu{% endif %} · fin {{ p.echeance|date:"l j F" }}</span></span><span class="chev"></span></a>
+{% empty %}<p class="row">Aucun vote en cours.</p>{% endfor %}</nav>
+{% endblock %}

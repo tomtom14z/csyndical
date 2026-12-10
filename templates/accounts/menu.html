@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><p class="meta">{{ reglages.nom_affiche }}</p><h1 class="title">Toutes les rubriques</h1></header>{% endblock %}
+{% block contenu %}
+<nav class="list">
+  <a class="row" href="{% url 'a_voter' %}"><span class="row-text"><strong>Donner son avis</strong><span class="meta">Les votes en cours</span></span><span class="chev"></span></a>
+  <a class="row" href="{% url 'discussions' %}"><span class="row-text"><strong>Discussions</strong><span class="meta">Échanger avec les membres</span></span><span class="chev"></span></a>
+  <a class="row" href="{% url 'dossiers' %}"><span class="row-text"><strong>Dossiers</strong><span class="meta">Ascenseur, toiture, contrats…</span></span><span class="chev"></span></a>
+  <a class="row" href="{% url 'registre' %}"><span class="row-text"><strong>Décisions prises</strong><span class="meta">Tout ce que le conseil a décidé</span></span><span class="chev"></span></a>
+  <a class="row" href="{% url 'membres' %}"><span class="row-text"><strong>Les membres</strong><span class="meta">Qui fait quoi</span></span><span class="chev"></span></a>
+  <a class="row" href="{% url 'reglages' %}"><span class="row-text"><strong>Mes réglages</strong><span class="meta">Taille du texte, affichage, emails</span></span><span class="chev"></span></a>
+  <a class="row" href="{% url 'aide' %}"><span class="row-text"><strong>Aide</strong><span class="meta">Comment ça marche</span></span><span class="chev"></span></a>
+  {% if user.est_admin_technique %}<a class="row" href="{% url 'admin:index' %}"><span class="row-text"><strong>Administration</strong><span class="meta">Membres, réglages de la résidence, journal</span></span><span class="chev"></span></a>{% endif %}
+</nav>
+{% endblock %}

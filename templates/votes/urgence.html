@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{{ p.get_absolute_url }}">‹ Retour</a><h1 class="title">C'est urgent ?</h1></header>{% endblock %}
+{% block contenu %}
+{% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+<p class="intro">Une urgence se déclare à deux membres au moins, jamais seul. Le vote se termine alors {{ reglages.delai_urgence_heures }} h après son ouverture, et la décision sera confirmée à la réunion suivante.</p>
+{% if p.urgence %}<p class="done">L'urgence est déjà déclarée.</p>
+{% elif deja %}<p class="done">Vous avez déjà demandé l'urgence. Il faut qu'un autre membre le demande aussi.</p>
+{% else %}
+<form method="post" style="display:flex;flex-direction:column;gap:1em">{% csrf_token %}
+  <label class="label" for="j">Pourquoi est-ce urgent ?</label><textarea id="j" class="field" name="justification" rows="3" required></textarea>
+  <button class="btn btn-primary">Demander l'urgence</button>
+</form>
+{% endif %}
+{% endblock %}

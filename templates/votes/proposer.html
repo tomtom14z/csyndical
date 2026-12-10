@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{{ discussion.get_absolute_url }}">‹ Retour</a><h1 class="title">Proposer un vote</h1><p class="meta">Discussion : {{ discussion.titre }}</p></header>{% endblock %}
+{% block contenu %}
+{% if erreur %}<p class="erreur" role="alert">{{ erreur }}</p>{% endif %}
+<form method="post" style="display:flex;flex-direction:column;gap:1.1em">{% csrf_token %}
+  <div><label class="label" for="titre">Titre</label><input id="titre" class="field" name="titre" maxlength="160" required value="{{ data.titre|default:'' }}" placeholder="Par exemple : demander un second devis"></div>
+  <div><label class="label" for="texte">Ce que vous proposez</label><textarea id="texte" class="field" name="texte" rows="5" required>{{ data.texte|default:'' }}</textarea></div>
+  <fieldset style="border:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.5em">
+    <legend class="label">Comment décider ?</legend>
+    {% for v, l in procedures %}
+    <label class="opt"><input type="radio" name="procedure" value="{{ v }}" {% if data.procedure == v or not data.procedure and forloop.first %}checked{% endif %} onchange="document.getElementById('bloc-options').hidden=!['options','sondage'].includes(this.value)"><span class="opt-text"><strong>{{ l }}</strong>
+      <span class="meta">{% if v == "consentement" %}Pour les décisions courantes. Une opposition doit être expliquée.{% elif v == "simple" %}Pour un choix tranché : pour, contre, ou je m'abstiens.{% elif v == "options" %}Pour choisir un devis ou un prestataire.{% else %}Pour prendre la température : rien n'est décidé.{% endif %}</span></span></label>
+    {% endfor %}
+  </fieldset>
+  <div id="bloc-options" {% if data.procedure != "options" and data.procedure != "sondage" %}hidden{% endif %} style="display:flex;flex-direction:column;gap:.5em">
+    <p class="label">Les possibilités</p>
+    {% for i in options_vides %}<input class="field" name="options" aria-label="Possibilité {{ forloop.counter }}" placeholder="Possibilité {{ forloop.counter }}">{% endfor %}
+  </div>
+  <div><label class="label" for="echeance">Fin du vote (à 20 h)</label><input id="echeance" class="field" type="date" name="echeance" min="{{ echeance_min }}" value="{{ data.echeance|default:echeance_defaut }}">
+  <p class="aide-champ">Au moins 2 jours. Par défaut : {{ reglages.delai_vote_jours }} jours.</p></div>
+  <details class="complet-seul" {% if data.secret %}open{% endif %}><summary class="label" style="cursor:pointer">Vote secret (sujet sensible)</summary>
+    <label class="opt" style="margin-top:.5em"><input type="checkbox" name="secret" value="oui" {% if data.secret %}checked{% endif %}><span class="opt-text"><strong>Personne ne saura qui a répondu quoi</strong></span></label>
+    <label class="label" for="js" style="margin-top:.5em">Pourquoi ?</label><textarea id="js" class="field" name="justification_secret" rows="2">{{ data.justification_secret|default:'' }}</textarea>
+  </details>
+  <p class="meta">Tous les membres seront prévenus par email. Personne ne voit les réponses des autres avant la fin du vote.</p>
+  <button class="btn btn-primary">Publier la proposition</button>
+</form>
+{% endblock %}

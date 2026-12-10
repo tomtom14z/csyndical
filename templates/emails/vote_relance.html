@@ -1,0 +1,2 @@
+{% extends "emails/_base.html" %}
+{% block corps %}<p style="margin-top:0">Bonjour {{ membre.prenom }}, petit rappel : vous n'avez pas encore donné votre avis.</p>{% include "emails/_vote_corps.html" %}{% endblock %}

@@ -1,0 +1,44 @@
+# Installation et exploitation
+
+Une installation par résidence : même code, données séparées, sa propre adresse (par exemple `amiraux.app2doc.fr`).
+
+## Ce qu'il faut
+
+- Un petit serveur Linux en France ou dans l'UE (2 Go de mémoire suffisent), avec Docker.
+- Une entrée DNS `amiraux.app2doc.fr` qui pointe vers le serveur.
+- Une boîte email sur le domaine, avec ses réglages SMTP, et les enregistrements SPF, DKIM et DMARC pour éviter le spam.
+
+## Première mise en route
+
+```sh
+git clone https://github.com/tomtom14z/csyndical.git /opt/cs && cd /opt/cs
+cp .env.exemple .env      # puis remplir les valeurs
+docker compose up -d --build
+docker compose exec web python manage.py installer --nom "CS Amiraux Atlantique" --residence "Les Amiraux Atlantique" \
+    --email-interne cs@amiraux.app2doc.fr --email-public syndic@amiraux.app2doc.fr
+docker compose exec web python manage.py ajouter_membre thomas@exemple.fr Thomas --admin
+```
+
+Caddy obtient le certificat HTTPS tout seul. Se connecter ensuite avec son adresse : le lien arrive par email.
+
+Les autres membres s'ajoutent dans **Menu > Administration > Membres**. Désigner **au moins deux administrateurs techniques** (cahier des charges), pour ne pas dépendre d'une seule personne.
+
+## Mettre à jour
+
+```sh
+cd /opt/cs && git pull && docker compose up -d --build
+```
+
+Les changements de base de données s'appliquent au démarrage.
+
+## Sauvegardes
+
+1. Créer une phrase de chiffrement : `openssl rand -base64 32 > .sauvegarde-phrase`, et en garder une copie hors du serveur.
+2. Programmer `scripts/sauvegarde.sh` chaque nuit (voir l'en-tête du script). Il garde 30 jours.
+3. Copier le dossier `sauvegardes/` hors du serveur, et tester une restauration de temps en temps.
+
+Restaurer : déchiffrer avec `openssl enc -d -aes-256-cbc -pbkdf2 -pass file:.sauvegarde-phrase -in cs-AAAA-MM-JJ.tgz.enc | tar xz`, puis recharger `base-….sql` avec `psql` et remettre `fichiers-….tgz` dans le volume `fichiers`.
+
+## Tâches automatiques
+
+Le service `taches` clôture les votes à l'échéance (toutes les 5 minutes) et envoie les rappels (toutes les 30 minutes). Elles sont créées par la commande `installer`.

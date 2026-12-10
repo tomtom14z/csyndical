@@ -1,0 +1,45 @@
+{% if p.est_ouverte %}
+  {% if mon_vote and not modifier %}
+  <section class="done" role="status">
+    <p style="font-weight:700;font-size:1.1em">Votre réponse est enregistrée</p>
+    <p>Vous avez répondu : {{ mon_vote.libelle }}.</p>
+    {% if mon_vote.motif %}<p class="meta">« {{ mon_vote.motif }} »</p>{% endif %}
+    <p class="meta">Vous pouvez la modifier jusqu'au {{ p.echeance|date:"l j F à H\h" }}. Le résultat vous sera envoyé à la fin du vote.</p>
+    <a class="btn" href="?modifier=1" hx-get="?modifier=1" hx-target="#bloc-vote">Modifier ma réponse</a>
+  </section>
+  <a class="btn" href="{% url 'accueil' %}">Revenir à l'accueil</a>
+  {% else %}
+  <form method="post" hx-post="{{ p.get_absolute_url }}" hx-target="#bloc-vote" style="display:flex;flex-direction:column;gap:.6em">{% csrf_token %}
+    <h2 class="sec">{% if p.procedure == "options" or p.procedure == "sondage" %}Quel est votre choix ?{% else %}Quelle est votre position ?{% endif %}</h2>
+    {% if erreur %}<p class="erreur" role="alert">{{ erreur }}</p>{% endif %}
+    {% for v, l in choix %}
+    <label class="opt"><input type="radio" name="choix" value="{{ v }}" required {% if data.choix == v or not data.choix and mon_vote.choix == v %}checked{% endif %}>
+      <span class="opt-text"><strong>{{ l }}</strong>
+      {% if v == "accord" %}<span class="meta">Je suis d'accord avec la proposition</span>
+      {% elif v == "reserve" %}<span class="meta">J'accepte, mais je note une inquiétude</span>
+      {% elif v == "objection" %}<span class="meta">Je bloque la proposition, et j'explique pourquoi</span>{% endif %}</span></label>
+    {% endfor %}
+    {% if p.procedure == "options" %}
+      <label class="label" for="second">Votre second choix (facultatif)</label>
+      <select id="second" class="field" name="second_choix"><option value="">Pas de second choix</option>{% for v, l in choix %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+    {% endif %}
+    {% if p.procedure == "consentement" %}
+      <label class="label" for="motif">Votre explication (obligatoire pour une réserve ou une opposition)</label>
+    {% else %}<label class="label" for="motif">Un commentaire (facultatif)</label>{% endif %}
+    <textarea id="motif" class="field" name="motif" rows="3">{{ motif_initial }}</textarea>
+    <button class="btn btn-primary">Envoyer ma réponse</button>
+    <p class="meta">Vous pourrez modifier votre réponse jusqu'à la fin du vote.</p>
+  </form>
+  {% endif %}
+{% else %}
+  <section class="{% if p.statut == 'adoptee' %}done{% else %}warnbox{% endif %}" role="status">
+    <p style="font-weight:700;font-size:1.1em">{{ p.get_statut_display }}</p>
+    {% if depouillement %}<p>{{ depouillement.2 }}</p>{% endif %}
+  </section>
+{% endif %}
+{% if voir_resultats and depouillement %}
+<section class="card"><h2 class="sec">Les réponses</h2>
+  <dl class="kv">{% for k, n in depouillement.1.items %}<dt>{{ k }}</dt><dd>{{ n }}</dd>{% endfor %}</dl>
+  {% if votes %}<ul class="list">{% for v in votes %}<li class="row"><span class="row-text"><strong>{{ v.membre.prenom }} : {{ v.libelle }}</strong>{% if v.motif %}<span class="meta">« {{ v.motif }} »</span>{% endif %}</span></li>{% endfor %}</ul>{% endif %}
+</section>
+{% endif %}

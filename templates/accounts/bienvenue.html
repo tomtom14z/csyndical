@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block onglets %}{% endblock %}
+{% block contenu %}
+<p class="meta">{{ reglages.nom_affiche }}</p>
+<h1 class="title">Bienvenue {{ membre.prenom }}</h1>
+<p class="intro">Trois questions pour régler l'appli à votre goût. Vous pourrez tout changer plus tard dans « Mes réglages ».</p>
+<form method="post" style="display:flex;flex-direction:column;gap:1.2em">{% csrf_token %}
+  <fieldset style="border:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.5em">
+    <legend class="sec" style="margin-bottom:.4em">Quelle taille de texte préférez-vous ?</legend>
+    <label class="opt"><input type="radio" name="taille_texte" value="normale" {% if membre.taille_texte == "normale" %}checked{% endif %}><span class="opt-text"><strong>Normale</strong></span></label>
+    <label class="opt" style="font-size:1.2em"><input type="radio" name="taille_texte" value="grande" {% if membre.taille_texte == "grande" %}checked{% endif %}><span class="opt-text"><strong>Grande</strong></span></label>
+  </fieldset>
+  {% include "accounts/_choix.html" with question="Comment voulez-vous être prévenu ?" nom="notif_canal" choix=membre.CANAUX actuel=membre.notif_canal %}
+  {% include "accounts/_choix.html" with question="À quelle fréquence ?" nom="notif_frequence" choix=membre.FREQUENCES actuel=membre.notif_frequence %}
+  <p class="meta">Les notifications sur le téléphone arrivent dans une prochaine version : d'ici là, tout passe par email.</p>
+  <button class="btn btn-primary">C'est parti</button>
+</form>
+{% endblock %}

@@ -1,0 +1,9 @@
+Bonjour {{ membre.prenom }},
+
+Pour entrer dans l'appli du conseil syndical, ouvrez ce lien :
+{{ lien }}
+
+Ou tapez ce code dans l'appli : {{ code }}
+
+Ce lien et ce code servent une seule fois, pendant 20 minutes.
+Si vous n'avez rien demandé, ignorez ce message.

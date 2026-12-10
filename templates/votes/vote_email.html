@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block onglets %}{% endblock %}
+{% block contenu %}
+<p class="meta">{{ reglages.nom_affiche }}</p>
+<h1 class="title">{{ p.titre }}</h1>
+<section class="card">{{ p.texte|linebreaks }}</section>
+{% if etat == "fait" %}
+  <section class="done" role="status"><p style="font-weight:700;font-size:1.1em">Merci {{ membre.prenom }}, votre réponse est enregistrée</p><p>Vous avez répondu : {{ libelle }}.</p><p class="meta">Pour la changer, ouvrez l'appli. Le résultat vous sera envoyé à la fin du vote.</p></section>
+{% elif etat == "utilise" %}
+  <p class="warnbox">Ce lien a déjà servi. Pour changer votre réponse, ouvrez l'appli.</p>
+{% elif etat == "termine" %}
+  <p class="warnbox">Le vote est terminé.</p>
+{% else %}
+  <form method="post" style="display:flex;flex-direction:column;gap:.7em">{% csrf_token %}
+    {% if erreur %}<p class="erreur" role="alert">{{ erreur }}</p>{% endif %}
+    <p class="sec">{{ membre.prenom }}, confirmez votre réponse :</p>
+    {% for v, l in choix_possibles %}
+    <label class="opt"><input type="radio" name="choix" value="{{ v }}" required {% if v == choix %}checked{% endif %}><span class="opt-text"><strong>{{ l }}</strong></span></label>
+    {% endfor %}
+    <label class="label" for="motif">{% if p.procedure == "consentement" %}Votre explication (obligatoire pour une réserve ou une opposition){% else %}Un commentaire (facultatif){% endif %}</label>
+    <textarea id="motif" class="field" name="motif" rows="3"></textarea>
+    <button class="btn btn-primary">Confirmer ma réponse</button>
+  </form>
+{% endif %}
+<a class="btn" href="{{ p.get_absolute_url }}">Ouvrir dans l'appli</a>
+{% endblock %}

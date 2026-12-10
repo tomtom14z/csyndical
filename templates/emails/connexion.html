@@ -1,0 +1,10 @@
+{% extends "emails/_base.html" %}
+{% block corps %}
+<p style="margin-top:0">Bonjour {{ membre.prenom }},</p>
+<p>Touchez le bouton pour entrer dans l'appli du conseil syndical :</p>
+{% include "emails/_bouton.html" with url=lien libelle="Entrer" %}
+<p>Si le bouton ne marche pas, tapez ce code dans l'appli :</p>
+<p style="font-size:32px;font-weight:bold;letter-spacing:6px;text-align:center;margin:10px 0">{{ code }}</p>
+<p style="color:#4B5563;font-size:15px">Ce lien et ce code servent une seule fois, pendant 20 minutes. Si vous n'avez rien demandé, ignorez ce message.</p>
+{% endblock %}
+{% block pied %}{% endblock %}

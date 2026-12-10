@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titre %}Décision {{ d.numero }}{% endblock %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'registre' %}">‹ Décisions prises</a><p class="meta">Décision {{ d.numero }} · {{ d.date|date:"j F Y" }}</p><h1 class="title">{{ d.intitule }}</h1></header>{% endblock %}
+{% block contenu %}
+<section class="{% if d.adoptee %}done{% else %}warnbox{% endif %}"><p style="font-weight:700;font-size:1.1em">{{ d.resultat }}</p></section>
+<section class="card"><h2 class="sec">Texte</h2>{{ d.texte|linebreaks }}</section>
+<section class="card"><h2 class="sec">Les réponses</h2>
+  <dl class="kv">{% for k, n in d.decompte.items %}<dt>{{ k }}</dt><dd>{{ n }}</dd>{% endfor %}</dl>
+  {% if d.detail_nominatif %}<ul class="list">{% for v in d.detail_nominatif %}<li class="row">{{ v.membre }} : {{ v.reponse }}</li>{% endfor %}</ul>{% else %}<p class="meta">Vote secret : seul le décompte est conservé.</p>{% endif %}
+</section>
+{% if d.reserves %}<section class="card"><h2 class="sec">Réserves et explications</h2>{% for r in d.reserves %}<p><strong>{% if r.membre %}{{ r.membre }}, {% endif %}{{ r.type }}</strong> : « {{ r.motif }} »</p>{% endfor %}</section>{% endif %}
+<dl class="kv card"><dt>Dossier</dt><dd>{{ d.proposition.discussion.dossier }}</dd><dt>Façon de décider</dt><dd>{{ d.procedure }}</dd></dl>
+<a class="btn" href="{{ d.proposition.discussion.get_absolute_url }}">Voir la discussion</a>
+<p class="meta">Une décision n'est jamais modifiée : une erreur se corrige par une nouvelle décision.</p>
+{% endblock %}

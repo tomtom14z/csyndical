@@ -1,0 +1,11 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+<body style="margin:0;background:#F2F4F6;font-family:'Atkinson Hyperlegible',Verdana,Arial,sans-serif;color:#18212B;font-size:19px;line-height:1.5">
+<div style="max-width:600px;margin:0 auto;padding:20px">
+<p style="color:#4B5563;font-size:15px;margin:0 0 12px">{{ reglages.nom_affiche }}</p>
+<div style="background:#FFFFFF;border:1px solid #CDD5DE;border-radius:14px;padding:20px">
+{% block corps %}{% endblock %}
+</div>
+<p style="font-size:15px;color:#4B5563;margin-top:18px">{% block pied %}Pour répondre, utilisez le bouton ci-dessous.{% endblock %}</p>
+<p style="margin:14px 0"><a href="{{ site_url }}/" style="display:inline-block;background:#FFFFFF;color:#1F4F7A;border:2px solid #1F4F7A;border-radius:12px;padding:12px 20px;font-weight:bold;text-decoration:none">Ouvrir dans l'appli</a></p>
+<p style="font-size:14px;color:#4B5563"><a href="{{ site_url }}/reglages/" style="color:#4B5563">Changer mes réglages de réception</a></p>
+</div></body></html>

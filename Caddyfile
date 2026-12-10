@@ -1,0 +1,13 @@
+# HTTPS automatique pour le domaine de la résidence (par exemple amiraux.app2doc.fr).
+{$DOMAINE} {
+	encode zstd gzip
+	request_body {
+		max_size 25MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+	}
+	reverse_proxy web:8000
+}

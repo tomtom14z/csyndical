@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{{ p.get_absolute_url }}">‹ Retour</a><h1 class="title">Modifier ma proposition</h1></header>{% endblock %}
+{% block contenu %}
+{% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+{% if a_des_votes %}<p class="warnbox">Des membres ont déjà répondu. Une nouvelle version sera publiée et <strong>tout le monde devra répondre à nouveau</strong>.</p>{% endif %}
+<form method="post" style="display:flex;flex-direction:column;gap:1em">{% csrf_token %}
+  <div><label class="label" for="titre">Titre</label><input id="titre" class="field" name="titre" value="{{ p.titre }}" required></div>
+  <div><label class="label" for="texte">Ce que vous proposez</label><textarea id="texte" class="field" name="texte" rows="6" required>{{ p.texte }}</textarea></div>
+  <button class="btn btn-primary">{% if a_des_votes %}Publier la nouvelle version{% else %}Enregistrer{% endif %}</button>
+  <a class="btn" href="{{ p.get_absolute_url }}">Annuler</a>
+</form>
+{% endblock %}

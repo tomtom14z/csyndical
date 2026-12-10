@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><p class="meta">{{ reglages.nom_affiche }}</p><h1 class="title">Discussions</h1></header>{% endblock %}
+{% block contenu %}
+<a class="btn btn-primary" href="{% url 'nouvelle_discussion' %}">Écrire aux membres</a>
+<form method="get" role="search" class="row2" style="align-items:flex-end">
+  <div style="flex:3"><label class="label" for="q">Chercher</label><input id="q" class="field" type="search" name="q" value="{{ q }}" placeholder="Un mot, un nom…"></div>
+  <button class="btn" style="flex:1">Chercher</button>
+</form>
+{% if affichage == "complet" %}
+<form method="get"><label class="label" for="dossier">Dossier</label>
+<select id="dossier" class="field" name="dossier" onchange="this.form.submit()"><option value="">Tous les dossiers</option>
+{% for d in dossiers %}<option value="{{ d.pk }}" {% if dossier_actif == d.pk|stringformat:"s" %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></form>
+{% endif %}
+<nav class="list" aria-label="Discussions">
+{% for d in discussions %}
+  <a class="row" href="{{ d.get_absolute_url }}">
+    <span class="row-text"><strong>{{ d.titre }}</strong>
+      <span class="meta">Dossier {{ d.dossier }}{% if d.statut != "ouvert" %} · {{ d.get_statut_display }}{% endif %}</span>
+      {% if d.dernier %}<span class="meta">{{ d.dernier.auteur.prenom }} : {{ d.dernier.texte|truncatechars:60 }}{% if affichage == "complet" %} · {{ d.derniere_activite|date:"j M H:i" }}{% endif %}</span>{% endif %}
+    </span>
+    {% if d.nb_non_lus %}<span class="count" aria-label="{{ d.nb_non_lus }} non lus">{{ d.nb_non_lus }}</span>{% endif %}
+    <span class="chev" aria-hidden="true"></span>
+  </a>
+{% empty %}
+  <p class="row">{% if q %}Rien trouvé pour « {{ q }} ».{% else %}Pas encore de discussion.{% endif %}</p>
+{% endfor %}
+</nav>
+{% endblock %}

@@ -1,0 +1,6 @@
+Dossier {{ p.discussion.dossier }} - vote terminé
+
+{{ p.titre }}
+{{ resultat }}
+{% if p.decision %}
+Décision {{ p.decision.numero }} : {{ site_url }}{{ p.decision.get_absolute_url }}{% endif %}

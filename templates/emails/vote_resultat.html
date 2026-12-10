@@ -1,0 +1,8 @@
+{% extends "emails/_base.html" %}
+{% block corps %}
+<p style="color:#4B5563;font-size:15px;margin-top:0">Dossier {{ p.discussion.dossier }} · vote terminé</p>
+<h1 style="font-size:24px;margin:6px 0 12px">{{ p.titre }}</h1>
+<p style="font-size:22px;font-weight:bold">{{ resultat }}</p>
+{% if p.decision %}<p>Inscrite au registre sous le numéro {{ p.decision.numero }}.</p>
+{% include "emails/_bouton.html" with url=site_url|add:p.decision.get_absolute_url libelle="Voir la décision" %}{% endif %}
+{% endblock %}

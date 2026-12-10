@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><p class="meta">{{ reglages.nom_affiche }}</p><h1 class="title">Décisions prises</h1></header>{% endblock %}
+{% block contenu %}
+<form method="get" class="row2" style="align-items:flex-end">
+  <div><label class="label" for="annee">Année</label><select id="annee" class="field" name="annee" onchange="this.form.submit()"><option value="">Toutes</option>{% for a in annees %}<option {% if annee == a|stringformat:"s" %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+  <div class="complet-seul"><label class="label" for="dossier">Dossier</label><select id="dossier" class="field" name="dossier" onchange="this.form.submit()"><option value="">Tous</option>{% for d in dossiers %}<option value="{{ d.pk }}" {% if dossier == d.pk|stringformat:"s" %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
+</form>
+<nav class="list">{% for d in decisions %}
+<a class="row" href="{{ d.get_absolute_url }}"><span class="row-text"><strong>{{ d.intitule }}</strong>
+<span class="meta">{{ d.numero }} · {{ d.date|date:"j F Y" }}{% if affichage == "complet" %} · {{ d.proposition.discussion.dossier }}{% endif %}</span></span>
+<span class="badge {% if d.adoptee %}badge-ok{% else %}badge-non{% endif %}">{% if d.adoptee %}Adoptée{% else %}Non adoptée{% endif %}</span></a>
+{% empty %}<p class="row">Pas encore de décision.</p>{% endfor %}</nav>
+<a class="btn complet-seul" href="?export=csv{% if annee %}&annee={{ annee }}{% endif %}{% if dossier %}&dossier={{ dossier }}{% endif %}">Télécharger le tableau (Excel)</a>
+{% endblock %}

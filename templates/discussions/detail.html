@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titre %}{{ discussion.titre }}{% endblock %}
+{% block body_class %}avec-composer{% endblock %}
+{% block entete %}
+<header class="top">
+  <a class="back" href="{% url 'discussions' %}">‹ Retour</a>
+  <h1 class="title">{{ discussion.titre }}</h1>
+  <p class="meta">Dossier {{ discussion.dossier }}{% if discussion.statut != "ouvert" %} · {{ discussion.get_statut_display }}{% endif %}{% if affichage == "complet" %} · <a href="{% url 'modifier_discussion' discussion.pk %}">Modifier</a>{% for e in discussion.liste_etiquettes %} · {{ e }}{% endfor %}{% endif %}</p>
+</header>
+{% endblock %}
+{% block contenu %}
+<div id="fil">{% include "discussions/_fil.html" %}</div>
+<form class="composer" method="post" enctype="multipart/form-data" hx-post="{% url 'discussion' discussion.pk %}" hx-target="#fil" hx-encoding="multipart/form-data" hx-on::after-request="if(event.detail.successful){this.reset();window.scrollTo(0,document.body.scrollHeight)}">
+  {% csrf_token %}
+  {% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+  <div class="row2">
+    <a class="btn btn-small" href="{% url 'proposer' discussion.pk %}">Proposer un vote</a>
+  </div>
+  {% if cite %}<p class="meta citation">En réponse à {{ cite.auteur.prenom }} : {{ cite.texte|truncatechars:80 }}</p><input type="hidden" name="cite" value="{{ cite.pk }}">{% endif %}
+  <label class="sr" for="message">Votre message</label>
+  <textarea id="message" class="field" name="texte" rows="2" placeholder="Écrire à tous les membres"></textarea>
+  <div class="row2">
+    <label class="btn btn-small" for="pieces-fil">Joindre</label>
+    <input id="pieces-fil" class="sr" type="file" name="pieces" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.odt,.ods" onchange="this.previousElementSibling.textContent=this.files.length? this.files.length+' fichier(s)':'Joindre'">
+    <button class="btn btn-primary btn-small">Envoyer</button>
+  </div>
+</form>
+<script>window.scrollTo(0, document.body.scrollHeight);</script>
+{% endblock %}

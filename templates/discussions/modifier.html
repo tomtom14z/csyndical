@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{{ discussion.get_absolute_url }}">‹ Retour</a><h1 class="title">Modifier la discussion</h1></header>{% endblock %}
+{% block contenu %}
+<form method="post" style="display:flex;flex-direction:column;gap:1em">{% csrf_token %}
+{% for f in form %}<div><label class="label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f.errors }}{{ f }}{% if f.help_text %}<p class="aide-champ">{{ f.help_text }}</p>{% endif %}</div>{% endfor %}
+<button class="btn btn-primary">Enregistrer</button></form>
+{% endblock %}

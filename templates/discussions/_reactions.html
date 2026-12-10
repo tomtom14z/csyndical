@@ -1,0 +1,3 @@
+{% load fil %}{% reaction m user "vu" as vu %}{% reaction m user "merci" as merci %}
+<button class="reac {% if vu.on %}reac-on{% endif %}" hx-post="{% url 'reagir' m.pk 'vu' %}" hx-target="#r{{ m.pk }}" type="button" aria-pressed="{{ vu.on|yesno:'true,false' }}">Vu{% if vu.n %} {{ vu.n }}{% endif %}</button>
+<button class="reac {% if merci.on %}reac-on{% endif %}" hx-post="{% url 'reagir' m.pk 'merci' %}" hx-target="#r{{ m.pk }}" type="button" aria-pressed="{{ merci.on|yesno:'true,false' }}">Merci{% if merci.n %} {{ merci.n }}{% endif %}</button>

@@ -1,0 +1,3 @@
+Bonjour {{ membre.prenom }}, votre avis est attendu.
+
+{% include "emails/_vote_corps.txt" %}

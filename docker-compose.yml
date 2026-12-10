@@ -1,0 +1,61 @@
+# Une installation = une résidence. Tout se règle dans le fichier .env.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cs
+      POSTGRES_USER: cs
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cs"]
+      interval: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://cs:${POSTGRES_PASSWORD}@db:5432/cs
+    volumes:
+      - fichiers:/data/fichiers
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # File de tâches : clôture des votes, relances, envoi des emails.
+  taches:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://cs:${POSTGRES_PASSWORD}@db:5432/cs
+    volumes:
+      - fichiers:/data/fichiers
+    command: python manage.py qcluster
+    depends_on:
+      - web
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAINE: ${DOMAINE}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+volumes:
+  db:
+  fichiers:
+  caddy_data:
+  caddy_config:

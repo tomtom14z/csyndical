@@ -1,0 +1,11 @@
+Dossier {{ p.discussion.dossier }} - proposé par {{ p.auteur.prenom }}
+
+{{ p.titre }}
+
+{{ p.texte }}
+
+Fin du vote : {{ p.echeance|date:"l j F à H\h" }}
+
+Pour répondre, ouvrez un de ces liens :
+{% for v, l in p.choix_possibles %}- {{ l }} : {{ site_url }}/v/{{ jeton }}/?choix={{ v }}
+{% endfor %}

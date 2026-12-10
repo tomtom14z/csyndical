@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'menu' %}">‹ Retour</a><h1 class="title">Les membres</h1></header>{% endblock %}
+{% block contenu %}
+<p class="intro">Chaque membre pèse le même poids dans un vote. Les rôles sont des tâches, pas des pouvoirs de décision.</p>
+<ul class="list">{% for m in membres %}
+  <li class="row"><span class="row-text"><strong>{{ m.nom_complet }}</strong><span class="meta">{{ m.roles|join:", "|default:"Membre" }}{% if affichage == "complet" %} · {{ m.email }}{% endif %}</span></span></li>
+{% endfor %}</ul>
+{% endblock %}

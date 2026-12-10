@@ -1,0 +1,8 @@
+<p style="color:#4B5563;font-size:15px;margin-top:0">Dossier {{ p.discussion.dossier }} · proposé par {{ p.auteur.prenom }}</p>
+<h1 style="font-size:24px;margin:6px 0 12px">{{ p.titre }}</h1>
+<div>{{ p.texte|linebreaks }}</div>
+<p><strong>Fin du vote : {{ p.echeance|date:"l j F à H\h" }}</strong></p>
+{% for v, l in p.choix_possibles %}
+{% with url=site_url|add:"/v/"|add:jeton|add:"/?choix="|add:v %}{% include "emails/_bouton.html" with libelle=l %}{% endwith %}
+{% endfor %}
+<p style="color:#4B5563;font-size:15px">Chaque bouton ouvre une page pour confirmer, sans mot de passe.</p>

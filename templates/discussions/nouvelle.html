@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'discussions' %}">‹ Retour</a><h1 class="title">Écrire aux membres</h1></header>{% endblock %}
+{% block contenu %}
+<p class="intro">Votre message sera lu par tous les membres du conseil. Le syndic ne le voit pas.</p>
+<form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:1em">{% csrf_token %}
+  {{ form.non_field_errors }}
+  <div><label class="label" for="id_titre">Sujet</label>{{ form.titre.errors }}<input id="id_titre" class="field" name="titre" required maxlength="160" value="{{ form.titre.value|default:'' }}" placeholder="Par exemple : fuite dans le hall"></div>
+  <div><label class="label" for="id_dossier">Dossier</label>
+    <select id="id_dossier" class="field" name="dossier"><option value="">Choisir un dossier</option>
+    {% for v, l in form.fields.dossier.choices %}{% if v %}<option value="{{ v }}" {% if form.dossier.value|stringformat:"s" == v|stringformat:"s" %}selected{% endif %}>{{ l }}</option>{% endif %}{% endfor %}</select></div>
+  <div><label class="label" for="id_nouveau_dossier">Ou créer un nouveau dossier</label><input id="id_nouveau_dossier" class="field" name="nouveau_dossier" value="{{ form.nouveau_dossier.value|default:'' }}"></div>
+  <div><label class="label" for="id_texte">Votre message</label>{{ form.texte.errors }}<textarea id="id_texte" class="field" name="texte" rows="6" required>{{ form.texte.value|default:'' }}</textarea></div>
+  <div><label class="label" for="pieces">Joindre un document ou une photo (facultatif)</label><input id="pieces" class="field" type="file" name="pieces" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.odt,.ods"></div>
+  <button class="btn btn-primary">Envoyer à tous les membres</button>
+</form>
+{% endblock %}

@@ -1,0 +1,12 @@
+Dossier {{ m.discussion.dossier }} - {{ m.discussion.titre }}
+
+{{ m.auteur.nom_complet }}, {{ m.cree_le|date:"j F à H\hi" }} :
+{{ m.texte }}
+{% for pj in m.pieces.all %}
+Pièce jointe : {{ pj.nom }} {{ site_url }}/pieces/{{ pj.pk }}/{% endfor %}
+
+Répondre dans l'appli : {{ site_url }}{{ m.discussion.get_absolute_url }}
+{% if precedents %}
+--- Plus tôt dans la discussion ---
+{% for x in precedents %}{{ x.auteur.prenom }} : {{ x.texte|truncatechars:200 }}
+{% endfor %}{% endif %}
