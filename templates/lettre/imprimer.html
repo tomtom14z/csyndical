@@ -1,0 +1,4 @@
+{% load static %}<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>{{ l.titre }}</title><link rel="stylesheet" href="{% static 'css/app.css' %}">
+<style>body{background:#fff;font-size:15pt}main{max-width:18cm;margin:1cm auto}@media print{.np{display:none}}</style></head>
+<body><main><p class="np"><button class="btn btn-primary" onclick="window.print()">Imprimer ou enregistrer en PDF</button></p>
+<p class="meta">{{ reglages.nom_affiche }} · {{ reglages.nom_residence }}</p><h1>{{ l.titre }}</h1>{{ l.texte|linebreaks }}</main></body></html>

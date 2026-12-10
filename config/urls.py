@@ -7,6 +7,9 @@ from django.views.static import serve
 
 from apps.accounts import views as comptes
 from apps.devis import views as devis
+from apps.lettre import views as lettre
+from apps.passerelle import views as passerelle
+from apps.syndic import views as syndic
 from apps.discussions import views as disc
 from apps.residence import views as res
 from apps.votes import views as votes
@@ -62,6 +65,19 @@ urlpatterns = [
     path("assistant/", devis.journal_ia, name="journal_ia"),
     path("assistant/basculer/", devis.basculer_assistant, name="basculer_assistant"),
     path("assistant/<int:discussion_pk>/<str:fonction>/", devis.demander, name="demander_assistant"),
+    # Syndic, mails, lettre (lot 3)
+    path("syndic/", syndic.accueil, name="syndic"),
+    path("syndic/nouvelle/", syndic.nouvelle, name="nouvelle_question"),
+    path("syndic/<int:pk>/", syndic.question, name="question"),
+    path("syndic/valider/", syndic.valider, name="valider_questions"),
+    path("syndic/envoyer/", syndic.envoyer, name="envoyer_syndic"),
+    path("syndic/envois/", syndic.bordereaux, name="bordereaux"),
+    path("mails-a-trier/", passerelle.a_trier, name="a_trier"),
+    path("lettres/", lettre.lettres, name="lettres"),
+    path("lettres/<int:pk>/", lettre.lettre, name="lettre"),
+    path("lettres/<int:pk>/imprimer/", lettre.imprimer, name="imprimer_lettre"),
+    path("lettres/adresses/", lettre.coproprietaires, name="coproprietaires"),
+    path("lettre/desinscription/<str:jeton>/", lettre.desinscription, name="desinscription"),
     path("admin/", admin.site.urls),
 ]
 

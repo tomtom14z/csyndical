@@ -1,0 +1,9 @@
+{% extends "emails/_base.html" %}
+{% block corps %}<p style="margin-top:0">Bonjour {{ membre.prenom }},</p>
+{% if votes %}<h2 style="font-size:21px;margin:10px 0">Votre avis est attendu</h2>
+{% for v in votes %}<p style="margin:6px 0"><strong>{{ v.titre }}</strong> · fin {{ v.echeance|date:"l j F à H\h" }}</p>
+{% include "emails/_bouton.html" with url=site_url|add:"/v/"|add:v.jeton|add:"/" libelle="Donner mon avis" %}{% endfor %}{% endif %}
+{% for dossier, msgs in dossiers.items %}<h2 style="font-size:21px;margin:16px 0 6px">{{ dossier }}</h2>
+{% for m in msgs %}<p style="margin:6px 0"><strong>{{ m.auteur }}</strong> ({{ m.titre }}) : {{ m.texte }}</p>{% endfor %}{% endfor %}
+{% endblock %}
+{% block pied %}Pour répondre, ouvrez l'appli.{% endblock %}

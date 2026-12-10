@@ -9,9 +9,14 @@ from apps.accounts.models import Membre
 from apps.residence.emails import programmer
 from apps.residence.models import Journal, Reglages
 
+from django.dispatch import Signal
+
 from .models import Decision, HistoriqueVote, JetonVote, Option, Proposition, Vote
 
 DELAI_MINIMUM = timedelta(days=2)
+
+# Envoyé après chaque clôture : les modules (syndic, lettre, réunions) réagissent à l'adoption.
+proposition_cloturee = Signal()
 
 
 class RegleNonRespectee(Exception):
@@ -31,12 +36,13 @@ def quorum(nb_membres):
 
 @transaction.atomic
 def ouvrir(discussion, auteur, titre, texte, procedure, echeance=None, options=(), secret=False,
-           justification_secret="", resultats_masques=True, precedente=None, tour=1, notifier=True):
+           justification_secret="", resultats_masques=True, precedente=None, tour=1, notifier=True,
+           objet=None):
     maintenant = timezone.now()
     if echeance is None:
         jour = timezone.localdate() + timedelta(days=Reglages.actuels().delai_vote_jours)
         echeance = timezone.make_aware(datetime.combine(jour, time(20, 0)))
-    if echeance - maintenant < DELAI_MINIMUM - timedelta(minutes=5):
+    if echeance - maintenant < DELAI_MINIMUM - timedelta(minutes=5) and not objet:
         raise RegleNonRespectee("Le vote doit durer au moins 2 jours (sauf urgence déclarée par deux membres).")
     if secret and not justification_secret.strip():
         raise RegleNonRespectee("Expliquez pourquoi le vote doit être secret.")
@@ -48,6 +54,8 @@ def ouvrir(discussion, auteur, titre, texte, procedure, echeance=None, options=(
         echeance=echeance, secret=secret, justification_secret=justification_secret,
         resultats_masques=resultats_masques, precedente=precedente,
         version=(precedente.version + 1) if precedente else 1, tour=tour,
+        objet_type=objet[0] if objet else (precedente.objet_type if precedente else ""),
+        objet_id=objet[1] if objet else (precedente.objet_id if precedente else None),
     )
     for i, libelle in enumerate(options):
         Option.objects.create(proposition=prop, libelle=libelle, ordre=i)
@@ -57,6 +65,13 @@ def ouvrir(discussion, auteur, titre, texte, procedure, echeance=None, options=(
     if notifier:
         transaction.on_commit(lambda: notifier_ouverture(prop))
     return prop
+
+
+def valider_en_72h(discussion, auteur, titre, texte, objet):
+    """Validation courte par consentement (72 h par défaut), pour un envoi ou une diffusion."""
+    heures = Reglages.actuels().delai_validation_heures
+    return ouvrir(discussion, auteur, titre, texte, Proposition.CONSENTEMENT,
+                  echeance=timezone.now() + timedelta(hours=heures), objet=objet)
 
 
 def notifier_ouverture(prop):
@@ -215,6 +230,8 @@ def cloturer(prop):
                echeance=timezone.now() + timedelta(days=Reglages.actuels().delai_vote_jours),
                precedente=prop, secret=prop.secret, justification_secret=prop.justification_secret)
 
+    if prop.objet_type:
+        proposition_cloturee.send(sender=Proposition, proposition=prop)
     transaction.on_commit(lambda: notifier_resultat(prop, resultat))
     return prop
 

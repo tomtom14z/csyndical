@@ -4,6 +4,8 @@ ONGLETS = {
     "accueil": "accueil",
     "discussions": "discussions", "discussion": "discussions", "nouvelle_discussion": "discussions",
     "dossiers": "discussions", "proposer": "discussions",
+    "syndic": "syndic", "question": "syndic", "nouvelle_question": "syndic", "envoyer_syndic": "syndic",
+    "bordereaux": "syndic",
     "registre": "decisions", "decision": "decisions",
     "menu": "menu", "reglages": "menu", "membres": "menu", "aide": "menu", "a_voter": "menu",
 }

@@ -5,7 +5,7 @@
 <div style="background:#FFFFFF;border:1px solid #CDD5DE;border-radius:14px;padding:20px">
 {% block corps %}{% endblock %}
 </div>
-<p style="font-size:15px;color:#4B5563;margin-top:18px">{% block pied %}Pour répondre, utilisez le bouton ci-dessous.{% endblock %}</p>
+<p style="font-size:15px;color:#4B5563;margin-top:18px">{% block pied %}{% if reponse_par_mail %}Pour répondre, écrivez simplement en réponse à ce mail.{% else %}Pour répondre, utilisez le bouton ci-dessous.{% endif %}{% endblock %}</p>
 <p style="margin:14px 0"><a href="{{ site_url }}/" style="display:inline-block;background:#FFFFFF;color:#1F4F7A;border:2px solid #1F4F7A;border-radius:12px;padding:12px 20px;font-weight:bold;text-decoration:none">Ouvrir dans l'appli</a></p>
 <p style="font-size:14px;color:#4B5563"><a href="{{ site_url }}/reglages/" style="color:#4B5563">Changer mes réglages de réception</a></p>
 </div></body></html>

@@ -1,0 +1,8 @@
+Bonjour {{ membre.prenom }},
+{% if votes %}
+VOTRE AVIS EST ATTENDU
+{% for v in votes %}- {{ v.titre }} (fin {{ v.echeance|date:"l j F à H\h" }}) : {{ site_url }}/v/{{ v.jeton }}/
+{% endfor %}{% endif %}{% for dossier, msgs in dossiers.items %}
+{{ dossier|upper }}
+{% for m in msgs %}- {{ m.auteur }} ({{ m.titre }}) : {{ m.texte }}
+{% endfor %}{% endfor %}

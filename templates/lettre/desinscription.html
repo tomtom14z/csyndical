@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1 class="title">Lettre du conseil syndical</h1>
+{% if c.desinscrit_le %}<p class="done">C'est fait : vous ne recevrez plus la lettre à l'adresse {{ c.email }}.</p>
+{% else %}<p class="intro">Voulez-vous ne plus recevoir la lettre du conseil syndical à l'adresse {{ c.email }} ?</p>
+<form method="post">{% csrf_token %}<button class="btn btn-primary">Me désinscrire</button></form>{% endif %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "emails/_base.html" %}
+{% block corps %}<p style="margin-top:0">Le syndic a répondu :</p>
+{% for q in questions %}<p><strong>{{ q.numero }}</strong> : {{ q.texte }}</p>{% endfor %}
+<div style="background:#F2F4F6;border-radius:12px;padding:12px">{{ texte|linebreaks }}</div>
+{% with q=questions.0 %}{% include "emails/_bouton.html" with url=site_url|add:q.url libelle="Lire et en discuter" %}{% endwith %}{% endblock %}

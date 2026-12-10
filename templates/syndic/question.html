@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'syndic' %}">‹ Questions au syndic</a><span class="badge">{{ q.get_statut_display }}</span><h1 class="title">{% if q.numero %}{{ q.numero }} : {% endif %}{{ q.texte|truncatechars:120 }}</h1><p class="meta">Dossier {{ q.dossier }}{% if q.discussion %} · <a href="{{ q.discussion.get_absolute_url }}">discussion d'origine (interne)</a>{% endif %}</p></header>{% endblock %}
+{% block contenu %}
+{% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+{% if q.statut == "brouillon" %}
+<form method="post" class="card" style="gap:.6em">{% csrf_token %}<input type="hidden" name="action" value="modifier">
+<label class="label" for="t">La question</label><textarea id="t" class="field" name="texte" rows="4">{{ q.texte }}</textarea>
+<label class="label" for="c">Contexte</label><textarea id="c" class="field" name="contexte" rows="3">{{ q.contexte }}</textarea>
+<button class="btn">Enregistrer</button></form>
+{% if autres_brouillons %}<form method="post" class="complet-seul">{% csrf_token %}<input type="hidden" name="action" value="regrouper"><label class="label" for="cb">C'est un doublon de…</label><div class="row2"><select id="cb" class="field" name="cible">{% for a in autres_brouillons %}<option value="{{ a.pk }}">{{ a.texte|truncatechars:60 }}</option>{% endfor %}</select><button class="btn">Regrouper</button></div></form>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="supprimer"><button class="btn btn-danger">Supprimer ce brouillon</button></form>
+{% elif q.statut == "validation" and q.validation %}<a class="btn btn-primary" href="{{ q.validation.get_absolute_url }}">Donner mon avis sur l'envoi</a>
+{% elif q.statut == "validee" %}<p class="done">Prête à partir{% if q.validee_par %} (validée : {{ q.validee_par }}){% endif %}.</p>{% endif %}
+<div class="fil">
+{% for e in echanges %}
+  {% if e.type == "interne" %}
+  <article class="in"><p class="name">{{ e.auteur.prenom }} · interne</p><div class="b b-in" style="border-style:dashed"><p>{{ e.texte|linebreaksbr }}</p></div><p class="time">{{ e.le|date:"j F H\hi" }} · jamais transmis au syndic</p></article>
+  {% elif e.vers_le_syndic %}
+  <article class="out"><p class="name" style="padding-right:.7em">{{ e.get_type_display }} · {{ e.auteur.prenom }}</p><div class="b b-out"><p>{{ e.texte|linebreaksbr }}</p></div><p class="time">{{ e.le|date:"j F H\hi" }} · envoyée au syndic</p></article>
+  {% else %}
+  <article class="in"><p class="name">Réponse du syndic</p><div class="b b-in"><p>{{ e.texte|linebreaksbr }}</p>{% for p in e.pieces %}<a class="att" href="/fichiers/{{ p.chemin }}">{{ p.nom }}</a>{% endfor %}</div><p class="time">{{ e.le|date:"j F H\hi" }}{% if e.expediteur_externe %} · {{ e.expediteur_externe }}{% endif %}</p></article>
+  {% endif %}
+{% endfor %}
+</div>
+{% if q.numero %}
+<form method="post" class="card" style="gap:.5em">{% csrf_token %}<input type="hidden" name="action" value="commenter">
+<label class="label" for="cm">Votre avis (entre membres, jamais transmis)</label><textarea id="cm" class="field" name="texte" rows="2"></textarea><button class="btn">Ajouter</button></form>
+{% if peut_ecrire and q.statut != "close" %}
+<details class="card"><summary style="font-weight:700;cursor:pointer">Écrire au syndic (porte-parole)</summary>
+<form method="post" style="display:flex;flex-direction:column;gap:.5em;margin-top:.6em">{% csrf_token %}
+<textarea class="field" name="texte" rows="4" aria-label="Message au syndic" required></textarea>
+<div class="row2"><button class="btn btn-primary" name="action" value="relance">Relancer</button><button class="btn" name="action" value="reponse_cs">Répondre</button></div>
+<p class="meta">Une nouvelle demande doit d'abord être validée par les membres.</p></form></details>{% endif %}
+<form method="post">{% csrf_token %}{% if q.statut == "close" %}<input type="hidden" name="action" value="rouvrir"><button class="btn">Rouvrir</button>{% else %}<input type="hidden" name="action" value="clore"><button class="btn">Marquer comme terminée</button>{% endif %}</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% if discussion %}{{ discussion.get_absolute_url }}{% else %}{% url 'syndic' %}{% endif %}">‹ Retour</a><h1 class="title">Nouvelle question au syndic</h1></header>{% endblock %}
+{% block contenu %}
+{% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+<p class="intro">Seul le texte de la question et son contexte seront transmis, jamais la discussion.</p>
+{% if message %}<blockquote class="card meta">{{ message.auteur.prenom }} : {{ message.texte|truncatechars:300 }}</blockquote>{% endif %}
+<form method="post" style="display:flex;flex-direction:column;gap:1em">{% csrf_token %}
+<div><label class="label" for="t">La question</label><textarea id="t" class="field" name="texte" rows="4" required>{% if message %}{{ message.texte }}{% endif %}</textarea></div>
+<div><label class="label" for="c">Contexte utile au syndic (facultatif)</label><textarea id="c" class="field" name="contexte" rows="3"></textarea></div>
+{% if not discussion %}<div><label class="label" for="d">Dossier</label><select id="d" class="field" name="dossier" required><option value="">Choisir</option>{% for x in dossiers %}<option value="{{ x.pk }}">{{ x }}</option>{% endfor %}</select></div>{% endif %}
+<div><label class="label" for="a">Réponse souhaitée avant (facultatif)</label><input id="a" class="field" type="date" name="avant"></div>
+<label class="opt"><input type="checkbox" name="urgente" value="1"><span class="opt-text"><strong>C'est urgent</strong><span class="meta">Elle pourra partir seule, sans attendre l'envoi de la semaine</span></span></label>
+<button class="btn btn-primary">Ajouter au panier</button></form>
+{% endblock %}

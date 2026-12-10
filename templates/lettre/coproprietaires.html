@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'lettres' %}">‹ Retour</a><h1 class="title">Adresses des copropriétaires</h1></header>{% endblock %}
+{% block contenu %}
+<p class="intro">Ces adresses servent uniquement à la lettre. Chaque lettre contient un lien pour se désinscrire.</p>
+<form method="post" style="display:flex;flex-direction:column;gap:.6em">{% csrf_token %}<label class="label" for="l">Ajouter des adresses (une par ligne : nom, email)</label><textarea id="l" class="field" name="liste" rows="5" placeholder="Mme Dupont, dupont@exemple.fr"></textarea><button class="btn">Ajouter</button></form>
+<ul class="list">{% for c in liste %}<li class="row"><span class="row-text"><strong>{{ c.nom|default:c.email }}</strong><span class="meta">{{ c.email }}{% if c.desinscrit_le %} · désinscrit{% endif %}</span></span></li>{% empty %}<li class="row">Aucune adresse.</li>{% endfor %}</ul>
+{% endblock %}

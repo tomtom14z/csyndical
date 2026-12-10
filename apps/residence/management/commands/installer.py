@@ -2,14 +2,23 @@
 
     python manage.py installer --nom "CS Amiraux Atlantique" --residence "Les Amiraux Atlantique"
 """
+from datetime import timedelta
+
 from django.core.management.base import BaseCommand
+from django.utils import timezone
 from django_q.models import Schedule
 
 from apps.residence.models import Reglages
 
 TACHES = [
-    ("Clôture des votes", "apps.votes.services.cloturer_echeances", 5),
-    ("Relances des votes", "apps.votes.services.relancer", 30),
+    # (nom, fonction, type, minutes, heure du premier passage)
+    ("Clôture des votes", "apps.votes.services.cloturer_echeances", "I", 5, None),
+    ("Relances des votes", "apps.votes.services.relancer", "I", 30, None),
+    ("Relève des mails", "apps.passerelle.services.relever", "I", 3, None),
+    ("Résumé quotidien", "apps.passerelle.resume.resume_quotidien", "D", None, 18),
+    ("Relances du syndic proposées", "apps.syndic.services.proposer_relances", "D", None, 9),
+    ("Rappel de l'envoi hebdomadaire au syndic", "apps.syndic.services.rappel_envoi_hebdomadaire", "W", None, 9),
+    ("Lettre trimestrielle", "apps.lettre.services.lettre_trimestrielle", "D", None, 10),
 ]
 
 
@@ -29,8 +38,13 @@ class Command(BaseCommand):
             if o.get(cle):
                 setattr(r, champ, o[cle])
         r.save()
-        for nom, fonction, minutes in TACHES:
-            Schedule.objects.update_or_create(
-                name=nom, defaults={"func": fonction, "schedule_type": Schedule.MINUTES, "minutes": minutes,
-                                    "repeats": -1})
+        demain = timezone.localtime() + timedelta(days=1)
+        for nom, fonction, type_, minutes, heure in TACHES:
+            valeurs = {"func": fonction, "repeats": -1}
+            if type_ == "I":
+                valeurs.update(schedule_type=Schedule.MINUTES, minutes=minutes)
+            else:
+                valeurs.update(schedule_type=Schedule.DAILY if type_ == "D" else Schedule.WEEKLY,
+                               next_run=demain.replace(hour=heure, minute=0, second=0))
+            Schedule.objects.update_or_create(name=nom, defaults=valeurs)
         self.stdout.write(self.style.SUCCESS(f"Installation prête : {r.nom_affiche}"))

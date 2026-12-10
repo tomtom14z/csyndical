@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><p class="meta">{{ reglages.nom_affiche }}</p><h1 class="title">Questions au syndic</h1></header>{% endblock %}
+{% block contenu %}
+<p class="intro">Les questions partent au syndic seulement après l'accord des membres, par le porte-parole. Le syndic ne voit jamais les discussions.</p>
+<a class="btn btn-primary" href="{% url 'nouvelle_question' %}">Ajouter une question</a>
+{% if nb_pretes and peut_envoyer %}<a class="btn btn-primary" href="{% url 'envoyer_syndic' %}">Envoyer {{ nb_pretes }} question{{ nb_pretes|pluralize }} au syndic</a>{% endif %}
+<section class="card complet-seul"><dl class="kv"><dt>En attente de réponse</dt><dd>{{ stats.ouvertes }}</dd><dt>Sans réponse depuis plus de {{ reglages.delai_relance_syndic_jours }} jours</dt><dd>{{ stats.en_retard }}</dd><dt>Répondues</dt><dd>{{ stats.repondues }}</dd>{% if stats.delai_moyen_jours %}<dt>Délai moyen de réponse</dt><dd>{{ stats.delai_moyen_jours }} jours</dd>{% endif %}</dl></section>
+{% for code, titre, aide, questions in sections %}{% if questions %}
+<h2 class="sec">{{ titre }} ({{ questions|length }})</h2><p class="meta">{{ aide }}</p>
+{% if code == "brouillon" %}<form method="post" action="{% url 'valider_questions' %}" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}{% endif %}
+<div class="list">{% for q in questions %}
+  <div class="row">{% if code == "brouillon" %}<input type="checkbox" name="questions" value="{{ q.pk }}" checked aria-label="Choisir" style="width:1.5em;height:1.5em">{% endif %}
+  <a href="{{ q.get_absolute_url }}" class="row-text" style="text-decoration:none;color:inherit"><strong>{% if q.numero %}{{ q.numero }} · {% endif %}{{ q.texte|truncatechars:90 }}</strong>
+  <span class="meta">{{ q.dossier }}{% if q.priorite == "urgente" %} · <strong>urgente</strong>{% endif %}{% if q.propose_par_assistant %} · proposée par l'assistant{% endif %}{% if q.en_retard %} · <strong>sans réponse depuis plus de {{ reglages.delai_relance_syndic_jours }} jours</strong>{% endif %}</span></a></div>
+{% endfor %}</div>
+{% if code == "brouillon" %}<button class="btn btn-primary">Demander l'accord des membres (72 h)</button>
+<details class="complet-seul"><summary>Ou : déjà validées par une décision</summary><label class="label" for="dec">Numéro de la décision (ex. D-2026-014)</label><div class="row2"><input id="dec" class="field" name="decision"><button class="btn">Valider</button></div></details></form>{% endif %}
+{% endif %}{% endfor %}
+<div class="row2"><a class="btn" href="{% url 'bordereaux' %}">Envois passés</a><a class="btn" href="?closes=1">Questions terminées</a></div>
+{% if closes %}<nav class="list">{% for q in closes %}<a class="row" href="{{ q.get_absolute_url }}">{{ q.numero }} {{ q.texte|truncatechars:80 }}</a>{% endfor %}</nav>{% endif %}
+{% endblock %}

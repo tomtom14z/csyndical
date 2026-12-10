@@ -30,20 +30,58 @@ def envoyer(membre_id, sujet, gabarit, contexte=None, repere=None):
         contexte["m"] = m
         contexte["precedents"] = list(m.discussion.messages.filter(cree_le__lt=m.cree_le, retire_le__isnull=True)
                                       .select_related("auteur").order_by("-cree_le")[:3])[::-1]
+    discussion = None
+    if "m" in contexte:
+        discussion = contexte["m"].discussion
+    elif "p" in contexte:
+        discussion = contexte["p"].discussion
+    repondre_a = None
+    if discussion is not None:
+        from apps.passerelle.services import adresse_reponse
+        repondre_a = adresse_reponse(membre, discussion)
+    contexte["reponse_par_mail"] = bool(repondre_a)
     ctx = {"membre": membre, "reglages": reglages, "site_url": settings.SITE_URL, **contexte}
     texte = render_to_string(f"emails/{gabarit}.txt", ctx)
     html = render_to_string(f"emails/{gabarit}.html", ctx)
     if repere:
         sujet = f"{sujet} [{repere}]"
     expediteur = f"{reglages.nom_affiche} <{reglages.email_interne or settings.DEFAULT_FROM_EMAIL}>"
-    mail = EmailMultiAlternatives(sujet, texte, expediteur, [membre.email])
-    if reglages.email_interne:
-        mail.reply_to = [reglages.email_interne]
+    from django.core.mail import make_msgid
+    msgid = make_msgid(domain=(reglages.email_interne or "cs.invalid").split("@")[-1])
+    mail = EmailMultiAlternatives(sujet, texte, expediteur, [membre.email], headers={"Message-ID": msgid})
+    if repondre_a or reglages.email_interne:
+        mail.reply_to = [repondre_a or reglages.email_interne]
     mail.attach_alternative(html, "text/html")
     mail.send()
+    if discussion is not None:
+        from apps.passerelle.models import MailSortant
+        MailSortant.objects.get_or_create(message_id=msgid, defaults={"membre": membre, "discussion": discussion})
     log.info("Email « %s » envoyé à %s", sujet, membre.email)
 
 
 def programmer(membre, sujet, gabarit, contexte=None, repere=None):
     """Met l'envoi dans la file de tâches (synchrone pendant les tests)."""
     async_task(envoyer, membre.pk, sujet, gabarit, contexte or {}, repere)
+
+
+def envoyer_externe(destinataires, sujet, texte, expediteur=None, repondre_a=None, message_id=None,
+                    en_reponse_a=None, html=None):
+    """Mail vers l'extérieur (syndic, copropriétaires). Exécuté dans la file de tâches."""
+    from django.core.mail import make_msgid
+
+    reglages = Reglages.actuels()
+    adresse = expediteur or reglages.email_public or settings.DEFAULT_FROM_EMAIL
+    entetes = {"Message-ID": message_id or make_msgid(domain=adresse.split("@")[-1])}
+    if en_reponse_a:
+        entetes["In-Reply-To"] = en_reponse_a
+        entetes["References"] = en_reponse_a
+    mail = EmailMultiAlternatives(sujet, texte, f"{reglages.nom_affiche} <{adresse}>", list(destinataires),
+                                  reply_to=[repondre_a or adresse], headers=entetes)
+    if html:
+        mail.attach_alternative(html, "text/html")
+    mail.send()
+    return entetes["Message-ID"]
+
+
+def programmer_externe(*args, **kw):
+    async_task(envoyer_externe, *args, **kw)

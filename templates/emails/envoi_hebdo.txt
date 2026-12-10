@@ -1,0 +1,1 @@
+Bonjour {{ membre.prenom }}, {{ nb }} question(s) prête(s) à partir au syndic : {{ site_url }}/syndic/envoyer/

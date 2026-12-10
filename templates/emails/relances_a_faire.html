@@ -1,0 +1,3 @@
+{% extends "emails/_base.html" %}
+{% block corps %}<p style="margin-top:0">Bonjour {{ membre.prenom }}, ces questions sont sans réponse du syndic depuis {{ reglages.delai_relance_syndic_jours }} jours. Voulez-vous le relancer ?</p>
+{% for q in questions %}{% include "emails/_bouton.html" with url=site_url|add:q.url libelle=q.numero|add:" : relancer" %}<p style="font-size:15px;color:#4B5563;margin-top:0">{{ q.texte|truncatechars:150 }}</p>{% endfor %}{% endblock %}

@@ -1,0 +1,6 @@
+Le syndic a répondu :
+{% for q in questions %}{{ q.numero }} : {{ q.texte }}
+{% endfor %}
+{{ texte }}
+
+En discuter : {{ site_url }}{{ questions.0.url }}

@@ -44,6 +44,9 @@ INSTALLED_APPS = [
     "apps.votes",
     "apps.assistant",
     "apps.devis",
+    "apps.syndic",
+    "apps.passerelle",
+    "apps.lettre",
 ]
 
 MIDDLEWARE = [
@@ -129,6 +132,13 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "cs@localhost")
 # Pièces jointes : 20 Mo maximum (cahier des charges).
 TAILLE_MAX_PIECE_JOINTE = int(env("TAILLE_MAX_PIECE_JOINTE_MO", "20")) * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+
+# Relève des mails (IMAP) : une boîte qui reçoit l'adresse interne et l'adresse publique.
+IMAP_HOST = env("IMAP_HOST", "")
+IMAP_PORT = int(env("IMAP_PORT", "993"))
+IMAP_USER = env("IMAP_USER", "")
+IMAP_PASSWORD = env("IMAP_PASSWORD", "")
+IMAP_DOSSIER = env("IMAP_DOSSIER", "INBOX")
 
 # Assistant IA (API d'Anthropic)
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", "")

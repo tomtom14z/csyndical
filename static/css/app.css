@@ -132,3 +132,4 @@ textarea.field{min-height:5em;resize:vertical}
 [hidden]{display:none !important}
 .b-ai{background:var(--ia-fond);border:1px solid var(--ia-bord);border-bottom-left-radius:6px}
 .table-defile{overflow-x:auto}
+.aff-complet .tabs{grid-template-columns:repeat(5,minmax(0,1fr))}

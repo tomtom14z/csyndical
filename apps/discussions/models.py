@@ -168,3 +168,12 @@ class Lecture(models.Model):
 
     class Meta:
         unique_together = [("discussion", "membre")]
+
+
+def discussion_systeme(titre, dossier="Conseil syndical", auteur=None):
+    """Discussion de service (validations, lettres...), créée au besoin."""
+    from apps.accounts.models import Membre
+
+    dossier_obj, _ = Dossier.objects.get_or_create(titre=dossier)
+    d = Discussion.objects.filter(titre=titre, dossier=dossier_obj).first()
+    return d or Discussion.objects.create(titre=titre, dossier=dossier_obj, auteur=auteur or Membre.assistant())

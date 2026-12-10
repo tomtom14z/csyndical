@@ -1,0 +1,3 @@
+Bonjour {{ membre.prenom }}, ces questions sont sans réponse du syndic depuis {{ reglages.delai_relance_syndic_jours }} jours :
+{% for q in questions %}- {{ q.numero }} : {{ q.texte|truncatechars:150 }} {{ site_url }}{{ q.url }}
+{% endfor %}

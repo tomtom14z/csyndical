@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'menu' %}">‹ Retour</a><h1 class="title">Mails à trier</h1></header>{% endblock %}
+{% block contenu %}
+<p class="intro">Mails reçus que l'appli n'a pas su ranger : expéditeur inconnu, ou réponse du syndic sans numéro de question.</p>
+{% for m in mails %}
+<section class="card"><p><strong>{{ m.sujet|default:"(sans objet)" }}</strong></p><p class="meta">De {{ m.expediteur }} · {{ m.recu_le|date:"j F H\hi" }} · {{ m.motif }}</p>
+<details><summary>Lire</summary><p>{{ m.texte_nettoye|default:m.texte|linebreaksbr }}</p></details>
+<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}<input type="hidden" name="mail" value="{{ m.pk }}">
+<div class="row2"><input class="field" name="numero" placeholder="Q-2026-…" aria-label="Numéro de question"><button class="btn" name="action" value="question">Réponse du syndic à cette question</button></div>
+<div class="row2"><select class="field" name="discussion" aria-label="Discussion"><option value="">Nouvelle discussion</option>{% for d in discussions %}<option value="{{ d.pk }}">{{ d.titre }}</option>{% endfor %}</select><button class="btn" name="action" value="publier">Publier pour les membres</button></div>
+<button class="btn btn-danger" name="action" value="ignorer">Ignorer</button></form></section>
+{% empty %}<p class="done">Rien à trier.</p>{% endfor %}
+<details class="complet-seul"><summary>Derniers mails traités</summary><ul class="list">{% for m in recents %}<li class="row"><span class="row-text"><strong>{{ m.sujet|truncatechars:60 }}</strong><span class="meta">{{ m.expediteur }} · {{ m.get_statut_display }} · {{ m.resultat|default:m.motif }}</span></span></li>{% endfor %}</ul></details>
+{% endblock %}

@@ -23,6 +23,7 @@
       {% if not m.retire %}
         <span class="reactions" id="r{{ m.pk }}">{% include "discussions/_reactions.html" %}</span>
         <a href="?citer={{ m.pk }}#message">Répondre</a>
+        <a href="{% url 'nouvelle_question' %}?message={{ m.pk }}">Question au syndic</a>
         {% if m.auteur_id == user.pk %}<a href="{% url 'modifier_message' m.pk %}">Modifier</a><a href="{% url 'retirer_message' m.pk %}">Retirer</a>{% endif %}
       {% endif %}</p>
     </article>

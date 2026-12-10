@@ -24,7 +24,8 @@
   <a class="tab {% if o == 'accueil' %}tab-on{% endif %}" href="{% url 'accueil' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Accueil</a>
   <a class="tab {% if o == 'discussions' %}tab-on{% endif %}" href="{% url 'discussions' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Discussions</a>
   <a class="tab {% if o == 'decisions' %}tab-on{% endif %}" href="{% url 'registre' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Décisions</a>
-  <a class="tab {% if o == 'menu' %}tab-on{% endif %}" href="{% url 'menu' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</a>
+  <a class="tab {% if o == 'syndic' %}tab-on{% endif %}" href="{% url 'syndic' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Syndic</a>
+  {% if affichage == "complet" %}<a class="tab {% if o == 'menu' %}tab-on{% endif %}" href="{% url 'menu' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Plus</a>{% endif %}
   {% endwith %}
 </nav>
 {% endblock %}{% endif %}

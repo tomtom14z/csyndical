@@ -53,6 +53,7 @@ class Membre(AbstractBaseUser, PermissionsMixin):
     notif_frequence = models.CharField("à quelle fréquence", max_length=10, choices=FREQUENCES, default="chaque")
     premiere_connexion_faite = models.BooleanField(default=False)
     est_assistant = models.BooleanField(default=False, editable=False)
+    dernier_resume = models.DateTimeField(null=True, blank=True, editable=False)
 
     objects = MembreManager()
 

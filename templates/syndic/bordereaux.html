@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'syndic' %}">‹ Retour</a><h1 class="title">Envois au syndic</h1></header>{% endblock %}
+{% block contenu %}
+{% for b in bordereaux %}<details class="card"><summary style="cursor:pointer"><strong>{{ b.numero }}</strong> · {{ b.envoye_le|date:"j F Y" }} · {{ b.questions.count }} question{{ b.questions.count|pluralize }} · par {{ b.envoye_par.prenom }}</summary><pre style="white-space:pre-wrap;font:inherit">{{ b.texte }}</pre></details>
+{% empty %}<p class="intro">Aucun envoi pour l'instant.</p>{% endfor %}
+{% endblock %}

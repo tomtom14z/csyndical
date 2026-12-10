@@ -1,0 +1,2 @@
+{% extends "emails/_base.html" %}
+{% block corps %}<p style="margin-top:0">Bonjour {{ membre.prenom }}, {{ nb }} question{{ nb|pluralize }} {{ nb|pluralize:"est,sont" }} prête{{ nb|pluralize }} à partir au syndic.</p>{% include "emails/_bouton.html" with url=site_url|add:"/syndic/envoyer/" libelle="Voir et envoyer" %}{% endblock %}

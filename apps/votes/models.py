@@ -59,6 +59,9 @@ class Proposition(models.Model):
     statut = models.CharField(max_length=15, choices=STATUTS, default=OUVERTE, db_index=True)
     cloturee_le = models.DateTimeField(null=True, blank=True)
     nb_membres = models.PositiveSmallIntegerField(default=0, help_text="Membres au moment de la clôture")
+    # Ce que la proposition valide (question au syndic, lettre, ordre du jour, compte rendu...)
+    objet_type = models.CharField(max_length=30, blank=True)
+    objet_id = models.PositiveIntegerField(null=True, blank=True)
     relance_j2 = models.BooleanField(default=False)
     relance_j1 = models.BooleanField(default=False)
 

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'syndic' %}">‹ Retour</a><h1 class="title">Envoyer au syndic</h1></header>{% endblock %}
+{% block contenu %}
+{% if not peut_envoyer %}<p class="warnbox">Seul le porte-parole, ou le président à défaut, envoie les questions au syndic.</p>
+{% elif not pretes %}<p class="intro">Aucune question prête à partir.</p>
+{% else %}
+<form method="post" style="display:flex;flex-direction:column;gap:.8em">{% csrf_token %}
+<div class="list">{% for q in pretes %}<label class="row"><input type="checkbox" name="questions" value="{{ q.pk }}" checked style="width:1.5em;height:1.5em"><span class="row-text"><strong>{{ q.texte|truncatechars:90 }}</strong><span class="meta">{{ q.dossier }}{% if q.priorite == "urgente" %} · urgente{% endif %}</span></span></label>{% endfor %}</div>
+<h2 class="sec">Ce que le syndic recevra{% if syndic %} ({{ syndic }}){% endif %}</h2>
+<pre class="card" style="white-space:pre-wrap;font:inherit">{{ apercu }}</pre>
+<p class="meta">Seul ce texte part. Les numéros des questions sont attribués à l'envoi.</p>
+<button class="btn btn-primary">Envoyer maintenant</button></form>
+{% endif %}
+{% endblock %}

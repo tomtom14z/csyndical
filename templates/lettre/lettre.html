@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'lettres' %}">‹ Retour</a><span class="badge">{{ l.get_statut_display }}</span><h1 class="title">{{ l.titre }}</h1></header>{% endblock %}
+{% block contenu %}
+{% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+{% if l.statut == "brouillon" or l.statut == "validation" %}
+<form method="post" style="display:flex;flex-direction:column;gap:.6em">{% csrf_token %}<input type="hidden" name="action" value="corriger">
+<label class="label" for="t">Texte (vous pouvez le corriger)</label><textarea id="t" class="field" name="texte" rows="18">{{ l.texte }}</textarea>
+<button class="btn">Enregistrer ma correction</button></form>
+{% if l.statut == "brouillon" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="soumettre"><button class="btn btn-primary">Demander l'accord des membres (72 h)</button></form>
+{% elif l.validation %}<a class="btn btn-primary" href="{{ l.validation.get_absolute_url }}">Donner mon avis sur cette lettre</a>{% endif %}
+{% else %}
+<section class="card">{{ l.texte|linebreaks }}</section>
+{% if l.statut == "validee" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="envoyer"><button class="btn btn-primary">Envoyer aux copropriétaires</button></form>{% endif %}
+{% if l.envoyee_le %}<p class="done">Envoyée le {{ l.envoyee_le|date:"j F Y" }} à {{ l.nb_destinataires }} adresse{{ l.nb_destinataires|pluralize }}, par {{ l.envoyee_par.prenom }}.</p>{% endif %}
+{% endif %}
+<a class="btn" href="{% url 'imprimer_lettre' l.pk %}" target="_blank">Version à imprimer pour le hall (PDF)</a>
+{% if versions %}<details class="complet-seul"><summary>Versions précédentes ({{ versions|length }})</summary>{% for v in versions %}<details class="card"><summary>{{ v.le|date:"j/m H:i" }} · avant la correction de {{ v.auteur.prenom }}</summary>{{ v.texte|linebreaks }}</details>{% endfor %}</details>{% endif %}
+{% endblock %}
