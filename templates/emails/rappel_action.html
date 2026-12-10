@@ -1,0 +1,2 @@
+{% extends "emails/_base.html" %}
+{% block corps %}<p style="margin-top:0">Bonjour {{ membre.prenom }}, petit rappel : « {{ action }} » est à faire avant le {{ echeance|date:"l j F" }}.</p>{% include "emails/_bouton.html" with url=site_url|add:url libelle="Voir mes actions" %}{% endblock %}

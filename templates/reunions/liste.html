@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'menu' %}">‹ Retour</a><h1 class="title">Réunions</h1></header>{% endblock %}
+{% block contenu %}
+{% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+<nav class="list">{% for r in a_venir %}
+<a class="row" href="{% if r.statut == 'en_cours' %}{% url 'seance' r.pk %}{% else %}{{ r.get_absolute_url }}{% endif %}"><span class="row-text"><strong>{{ r.titre }}</strong><span class="meta">{{ r.date|date:"l j F à H\hi" }}{% if r.avec_syndic %} · avec le syndic{% endif %} · {{ r.get_statut_display }}</span></span><span class="chev"></span></a>
+{% empty %}<p class="row">Aucune réunion prévue.</p>{% endfor %}</nav>
+<details class="card"><summary>Prévoir une réunion</summary>
+<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}
+<label class="label" for="titre">Titre</label><input id="titre" class="field" name="titre" value="Réunion du conseil syndical">
+<label class="label" for="jour">Jour</label><input id="jour" class="field" type="date" name="jour" required>
+<label class="label" for="heure">Heure</label><input id="heure" class="field" type="time" name="heure" value="18:00">
+<label class="label" for="lieu">Lieu</label><input id="lieu" class="field" name="lieu" placeholder="Par exemple : salle commune">
+<label class="opt"><input type="checkbox" name="avec_syndic" value="1"> <span class="opt-text">Le syndic est invité</span></label>
+<button class="btn btn-primary">Créer la réunion</button></form></details>
+{% if passees %}<h2 class="sec">Réunions passées</h2><nav class="list">{% for r in passees %}<a class="row" href="{% url 'compte_rendu' r.pk %}"><span class="row-text"><strong>{{ r.titre }}</strong><span class="meta">{{ r.date|date:"j F Y" }} · compte rendu</span></span><span class="chev"></span></a>{% endfor %}</nav>{% endif %}
+{% endblock %}

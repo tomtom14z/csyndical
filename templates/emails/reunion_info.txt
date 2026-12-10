@@ -1,0 +1,2 @@
+Bonjour {{ membre.prenom }}, {{ texte }}
+{{ libelle }} : {{ site_url }}{{ url }}

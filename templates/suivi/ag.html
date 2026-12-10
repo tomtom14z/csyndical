@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'suivi' %}">‹ Retour</a><h1 class="title">Pour l'assemblée générale</h1></header>{% endblock %}
+{% block contenu %}
+{% if reglages.date_ag %}<p class="intro">Assemblée générale le {{ reglages.date_ag|date:"l j F Y" }}.{% if reglages.date_limite_ag %} Dernier jour pour demander l'ajout d'une question : {{ reglages.date_limite_ag|date:"j F" }}.{% endif %}</p>{% endif %}
+<nav class="list">{% for d in dossiers %}<a class="row" href="{{ d.get_absolute_url }}"><span class="row-text"><strong>{{ d.titre }}</strong><span class="meta">Étape : {{ d.nom_phase }}</span></span><span class="chev"></span></a>
+{% empty %}<p class="row">Aucun dossier marqué « à présenter à l'AG ».</p>{% endfor %}</nav>
+{% endblock %}

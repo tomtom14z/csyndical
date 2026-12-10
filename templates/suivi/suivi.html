@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'menu' %}">‹ Retour</a><h1 class="title">Suivi des dossiers</h1></header>{% endblock %}
+{% block contenu %}
+<nav class="seg" aria-label="Choisir la vue">
+  <a href="?vue=trier" class="{% if vue == 'trier' %}seg-on{% endif %}">À trier{% if sujets %} ({{ sujets|length }}){% endif %}</a>
+  <a href="?vue=dossiers" class="{% if vue == 'dossiers' %}seg-on{% endif %}">Dossiers</a>
+  <a href="?vue=actions" class="{% if vue == 'actions' %}seg-on{% endif %}">Mes actions{% if mes_actions %} ({{ mes_actions|length }}){% endif %}</a>
+</nav>
+{% if vue == "trier" %}
+<p class="intro">Ce qui a été signalé ou noté, en attente d'être rangé dans un dossier.</p>
+<a class="btn btn-primary" href="{% url 'signaler' %}">Signaler un problème</a>
+<nav class="list">{% for s in sujets %}
+<a class="row" href="{% url 'sujet' s.pk %}"><span class="row-text"><strong>{{ s.titre|truncatechars:90 }}</strong><span class="meta">{{ s.get_source_display }} · {{ s.cree_par.prenom }} · {{ s.cree_le|date:"j F" }}</span></span><span class="chev"></span></a>
+{% empty %}<p class="row">Rien à trier. Tout est rangé.</p>{% endfor %}</nav>
+{% elif vue == "dossiers" %}
+<div class="simple-seul"><nav class="list">{% for d in dossiers %}
+<a class="row" href="{{ d.get_absolute_url }}"><span class="row-text"><strong>{{ d.titre }}</strong><span class="meta">Étape : {{ d.nom_phase|default:"—" }}{% if d.porteur %} · suivi par {{ d.porteur.prenom }}{% endif %}{% if d.echeance %} · pour le {{ d.echeance|date:"j F" }}{% endif %}</span></span><span class="chev"></span></a>
+{% empty %}<p class="row">Pas encore de dossier.</p>{% endfor %}</nav></div>
+<div class="complet-seul colonnes">{% for nom, ds in colonnes %}
+<section class="colonne"><h2 class="sec">{{ nom }} ({{ ds|length }})</h2>{% for d in ds %}
+<a class="card carte-dossier" href="{{ d.get_absolute_url }}"><strong>{{ d.titre }}</strong><span class="meta">{{ d.get_modele_display }}{% if d.porteur %} · {{ d.porteur.prenom }}{% endif %}{% if d.echeance %} · {{ d.echeance|date:"j/m" }}{% endif %}{% if d.pour_ag %} · AG{% endif %}</span></a>
+{% endfor %}</section>{% endfor %}</div>
+{% else %}
+<nav class="list">{% for a in mes_actions %}
+<form method="post" action="{% url 'actions' %}" class="row">{% csrf_token %}<input type="hidden" name="action" value="faite"><input type="hidden" name="id" value="{{ a.pk }}"><input type="hidden" name="retour" value="{% url 'suivi' %}?vue=actions">
+<span class="row-text"><strong>{{ a.titre }}</strong><span class="meta">{% if a.echeance %}Avant le {{ a.echeance|date:"l j F" }}{% endif %}{% if a.dossier %} · {{ a.dossier }}{% endif %}</span></span><button class="btn btn-small">C'est fait</button></form>
+{% empty %}<p class="row">Vous n'avez rien à faire pour le moment.</p>{% endfor %}</nav>
+<a class="btn" href="{% url 'actions' %}">Toutes les actions</a>
+{% endif %}
+<a class="btn" href="{% url 'echeancier' %}">Les dates à venir</a>
+{% endblock %}

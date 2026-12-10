@@ -2,6 +2,6 @@
 {% block entete %}<header class="top"><a class="back" href="{% url 'menu' %}">‹ Retour</a><h1 class="title">Dossiers</h1></header>{% endblock %}
 {% block contenu %}
 <nav class="list">{% for d in dossiers %}
-<a class="row" href="{% url 'discussions' %}?dossier={{ d.pk }}"><span class="row-text"><strong>{{ d.titre }}</strong><span class="meta">{{ d.get_modele_display }}{% if d.activite %} · dernière activité {{ d.activite|date:"j F" }}{% endif %}</span></span><span class="chev"></span></a>
+<a class="row" href="{{ d.get_absolute_url }}"><span class="row-text"><strong>{{ d.titre }}</strong><span class="meta">{{ d.get_modele_display }}{% if d.nom_phase %} · {{ d.nom_phase }}{% endif %}{% if d.activite %} · dernière activité {{ d.activite|date:"j F" }}{% endif %}</span></span><span class="chev"></span></a>
 {% empty %}<p class="row">Pas encore de dossier. Il se crée en écrivant aux membres.</p>{% endfor %}</nav>
 {% endblock %}

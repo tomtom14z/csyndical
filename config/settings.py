@@ -47,6 +47,8 @@ INSTALLED_APPS = [
     "apps.syndic",
     "apps.passerelle",
     "apps.lettre",
+    "apps.suivi",
+    "apps.reunions",
 ]
 
 MIDDLEWARE = [
@@ -139,6 +141,8 @@ IMAP_PORT = int(env("IMAP_PORT", "993"))
 IMAP_USER = env("IMAP_USER", "")
 IMAP_PASSWORD = env("IMAP_PASSWORD", "")
 IMAP_DOSSIER = env("IMAP_DOSSIER", "INBOX")
+# Transcription des réunions : chemin d'une fonction (fichier, nom) -> texte. Vide tant que le service n'est pas choisi.
+TRANSCRIPTION_SERVICE = env("TRANSCRIPTION_SERVICE", "")
 
 # Assistant IA (API d'Anthropic)
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", "")

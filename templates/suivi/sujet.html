@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'suivi' %}">‹ Retour</a><p class="meta">{{ s.get_source_display }} · {{ s.cree_par.prenom }} · {{ s.cree_le|date:"j F" }}</p><h1 class="title">{{ s.titre }}</h1></header>{% endblock %}
+{% block contenu %}
+{% if s.description %}<section class="card">{{ s.description|linebreaks }}</section>{% endif %}
+{% if s.lieu %}<p class="meta">Où : {{ s.lieu }}</p>{% endif %}
+{% if s.photo %}<img src="{{ s.photo.url }}" alt="Photo jointe" style="max-width:100%;border-radius:12px">{% endif %}
+{% if s.message %}<a class="btn" href="{{ s.message.discussion.get_absolute_url }}#m{{ s.message.pk }}">Voir le message d'origine</a>{% endif %}
+{% if s.statut == "a_trier" %}
+<h2 class="sec">Que fait-on ?</h2>
+<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}<input type="hidden" name="action" value="ranger">
+<label class="label" for="dossier">Ranger dans un dossier</label><select id="dossier" class="field" name="dossier">{% for d in dossiers %}<option value="{{ d.pk }}">{{ d.titre }}</option>{% endfor %}</select>
+<button class="btn btn-primary">Ranger</button></form>
+<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}<input type="hidden" name="action" value="nouveau">
+<label class="label" for="modele">Ou créer un nouveau dossier</label><select id="modele" class="field" name="modele">{% for v, l in modeles %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+<button class="btn">Créer le dossier</button></form>
+<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}<input type="hidden" name="action" value="classer">
+<label class="label" for="motif">Ou ne rien faire : pourquoi ?</label><input id="motif" class="field" name="motif" placeholder="Par exemple : déjà réglé">
+<button class="btn">Classer sans suite</button></form>
+{% else %}<p class="done">{{ s.get_statut_display }}{% if s.dossier %} : <a href="{{ s.dossier.get_absolute_url }}">{{ s.dossier }}</a>{% endif %}{% if s.motif %} ({{ s.motif }}){% endif %}</p>{% endif %}
+{% endblock %}

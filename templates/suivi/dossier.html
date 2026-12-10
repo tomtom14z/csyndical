@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'suivi' %}?vue=dossiers">‹ Retour</a><p class="meta">{{ d.get_modele_display }}</p><h1 class="title">{{ d.titre }}</h1></header>{% endblock %}
+{% block contenu %}
+{% if d.description %}<p class="intro">{{ d.description }}</p>{% endif %}
+<section class="card"><h2 class="card-title">Où en est-on ?</h2>
+<ol class="etapes">{% for e in etapes %}
+<li class="{% if e.fait %}etape-faite{% elif e.courante %}etape-courante{% endif %}"><strong>{{ e.nom }}</strong>{% if e.courante %} <span class="badge">maintenant</span>{% endif %}
+{% if e.courante or e.attendus and not e.fait %}<ul class="attendus">{% for a in e.attendus %}
+<li><form method="post">{% csrf_token %}<input type="hidden" name="action" value="cocher"><input type="hidden" name="attendu" value="{{ a.pk }}"><button class="case {% if a.fait_le %}case-ok{% endif %}" aria-pressed="{% if a.fait_le %}true{% else %}false{% endif %}"><span aria-hidden="true">{% if a.fait_le %}✓{% endif %}</span>{{ a.texte }}</button></form>{% if a.fait_le %}<span class="meta"> fait par {{ a.fait_par.prenom }}</span>{% endif %}</li>
+{% endfor %}</ul>{% endif %}</li>
+{% endfor %}</ol>
+{% if suivante %}
+{% if suivante.decision and not decision %}<p class="warnbox">Pour passer à « {{ suivante.nom }} », il faut d'abord un vote adopté dans ce dossier.</p>
+{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="suivante"><button class="btn btn-primary">Passer à l'étape « {{ suivante.nom }} »</button></form>
+{% if restants %}<p class="meta">Encore {{ restants|length }} chose{{ restants|pluralize }} à cocher à cette étape.</p>{% endif %}{% endif %}
+{% else %}<p class="done">Dossier arrivé à la dernière étape.</p>{% endif %}
+{% if decision %}<p class="meta">Décision : <a href="{% url 'decision' decision.numero %}">{{ decision.numero }} — {{ decision.intitule }}</a></p>{% endif %}
+</section>
+<h2 class="sec">Discussions</h2>
+<nav class="list">{% for disc in discussions %}<a class="row" href="{{ disc.get_absolute_url }}"><span class="row-text"><strong>{{ disc.titre }}</strong><span class="meta">{{ disc.derniere_activite|date:"j F" }}</span></span><span class="chev"></span></a>{% empty %}<p class="row">Pas encore de discussion.</p>{% endfor %}</nav>
+<a class="btn" href="{% url 'nouvelle_discussion' %}?dossier={{ d.pk }}">Écrire aux membres sur ce dossier</a>
+{% if actions %}<h2 class="sec">À faire</h2><nav class="list">{% for a in actions %}<div class="row"><span class="row-text"><strong>{{ a.titre }}</strong><span class="meta">{% if a.porteur %}{{ a.porteur.prenom }}{% endif %}{% if a.echeance %} · avant le {{ a.echeance|date:"j F" }}{% endif %}</span></span></div>{% endfor %}</nav>{% endif %}
+<details class="card"><summary>Qui suit ce dossier, pour quand</summary>
+<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}<input type="hidden" name="action" value="infos">
+<label class="label" for="porteur">Suivi par</label><select id="porteur" class="field" name="porteur"><option value="">Personne</option>{% for m in membres %}<option value="{{ m.pk }}" {% if d.porteur_id == m.pk %}selected{% endif %}>{{ m.nom_complet }}</option>{% endfor %}</select>
+<label class="label" for="ech">À terminer pour le</label><input id="ech" class="field" type="date" name="echeance" value="{{ d.echeance|date:'Y-m-d' }}">
+<label class="opt"><input type="checkbox" name="pour_ag" value="1" {% if d.pour_ag %}checked{% endif %}> <span class="opt-text">À présenter à l'assemblée générale</span></label>
+<button class="btn">Enregistrer</button></form></details>
+<details class="complet-seul card"><summary>Ajouter une chose à cocher, changer le type</summary>
+<form method="post" class="row2">{% csrf_token %}<input type="hidden" name="action" value="attendu"><input class="field" name="texte" placeholder="Par exemple : photos avant travaux" aria-label="Chose à cocher"><button class="btn">Ajouter</button></form>
+<form method="post" class="row2">{% csrf_token %}<input type="hidden" name="action" value="modele"><select class="field" name="modele" aria-label="Type">{% for v, l in modeles %}<option value="{{ v }}" {% if d.modele == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="btn">Remettre les étapes</button></form>
+<form method="post" style="display:flex;gap:.5em">{% csrf_token %}<input type="hidden" name="action" value="precedente"><button class="btn btn-small">Revenir à l'étape d'avant</button></form>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="archiver"><button class="btn btn-small">Ranger le dossier dans les archives</button></form>
+</details>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'reunions' %}">‹ Retour</a><span class="badge">{{ r.get_statut_display }}</span><h1 class="title">{{ r.titre }}</h1><p class="meta">{{ r.date|date:"l j F à H\hi" }}{% if r.lieu %} · {{ r.lieu }}{% endif %}{% if r.avec_syndic %} · avec le syndic{% endif %}</p></header>{% endblock %}
+{% block contenu %}
+<h2 class="sec">Ordre du jour ({{ r.duree_prevue }} min)</h2>
+<ol class="list odj">{% for p in points %}
+<li class="row"><span class="row-text"><strong>{{ forloop.counter }}. {{ p.titre }}</strong><span class="meta">{{ p.duree_min }} min · {{ p.get_objectif_display }}{% if p.porteur %} · {{ p.porteur.prenom }}{% endif %}{% if p.pour_syndic %} · question pour le syndic{% endif %}</span></span>
+{% if r.odj_modifiable %}<form method="post" class="mini">{% csrf_token %}<input type="hidden" name="point" value="{{ p.pk }}">
+<button class="btn btn-small" name="action" value="haut" aria-label="Monter">↑</button><button class="btn btn-small" name="action" value="bas" aria-label="Descendre">↓</button><button class="btn btn-small" name="action" value="retirer" aria-label="Retirer">✕</button></form>{% endif %}</li>
+{% empty %}<li class="row">Pas encore de point.</li>{% endfor %}</ol>
+{% if r.odj_modifiable %}
+<details class="card" {% if not points %}open{% endif %}><summary>Ajouter un point</summary>
+<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}<input type="hidden" name="action" value="point">
+<label class="label" for="titre">Sujet</label><input id="titre" class="field" name="titre" required>
+<label class="label" for="duree">Durée (minutes)</label><input id="duree" class="field" type="number" name="duree" value="10" min="1" max="120">
+<label class="label" for="objectif">Pour quoi faire ?</label><select id="objectif" class="field" name="objectif"><option value="info">Pour information</option><option value="discussion" selected>Pour en parler</option><option value="decision">Pour décider</option></select>
+<label class="label" for="dossier">Dossier</label><select id="dossier" class="field" name="dossier"><option value="">Aucun</option>{% for d in dossiers %}<option value="{{ d.pk }}">{{ d.titre }}</option>{% endfor %}</select>
+{% if r.avec_syndic %}<label class="opt"><input type="checkbox" name="pour_syndic" value="1"> <span class="opt-text">Question pour le syndic</span></label>{% endif %}
+<button class="btn">Ajouter le point</button></form></details>
+{% if suggestions %}<details class="card"><summary>Idées de points ({{ suggestions|length }})</summary>{% for s in suggestions %}
+<form method="post" class="row">{% csrf_token %}<input type="hidden" name="action" value="point"><input type="hidden" name="titre" value="{{ s.titre }}"><input type="hidden" name="objectif" value="{{ s.objectif }}">{% if s.dossier %}<input type="hidden" name="dossier" value="{{ s.dossier }}">{% endif %}{% if s.question %}<input type="hidden" name="question" value="{{ s.question }}">{% endif %}{% if s.pour_syndic %}<input type="hidden" name="pour_syndic" value="1">{% endif %}
+<span class="row-text">{{ s.titre }}</span><button class="btn btn-small">Ajouter</button></form>{% endfor %}</details>{% endif %}
+{% endif %}
+{% if r.statut == "preparation" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="soumettre"><button class="btn btn-primary">Demander l'accord des membres sur l'ordre du jour (72 h)</button></form>
+{% elif r.statut == "odj_validation" and r.odj_validation %}<a class="btn btn-primary" href="{% url 'proposition' r.odj_validation.pk %}">Donner mon avis sur l'ordre du jour</a>
+<p class="meta">Si vous modifiez l'ordre du jour, l'accord des membres est redemandé.</p>{% endif %}
+{% if r.statut == "odj_valide" and r.avec_syndic %}
+{% if r.odj_envoye_le %}<p class="done">Ordre du jour envoyé au syndic le {{ r.odj_envoye_le|date:"j F" }}.</p>
+{% elif peut_ecrire %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="envoyer_odj"><button class="btn btn-primary">Envoyer l'ordre du jour au syndic</button></form>
+<p class="meta">À envoyer au moins {{ reglages.delai_odj_syndic_jours }} jours avant la réunion.</p>
+{% else %}<p class="meta">Le porte-parole enverra l'ordre du jour au syndic.</p>{% endif %}{% endif %}
+{% if r.statut in "preparation odj_validation odj_valide" %}
+<details class="card"><summary>Qui anime, qui garde le temps, qui note</summary>
+<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}<input type="hidden" name="action" value="roles">
+<label class="label" for="animateur">Animateur</label><select id="animateur" class="field" name="animateur"><option value="">—</option>{% for m in membres %}<option value="{{ m.pk }}" {% if r.animateur_id == m.pk %}selected{% endif %}>{{ m.nom_complet }}</option>{% endfor %}</select>
+<label class="label" for="gt">Gardien du temps</label><select id="gt" class="field" name="gardien_temps"><option value="">—</option>{% for m in membres %}<option value="{{ m.pk }}" {% if r.gardien_temps_id == m.pk %}selected{% endif %}>{{ m.nom_complet }}</option>{% endfor %}</select>
+<label class="label" for="sec">Secrétaire</label><select id="sec" class="field" name="secretaire"><option value="">—</option>{% for m in membres %}<option value="{{ m.pk }}" {% if r.secretaire_id == m.pk %}selected{% endif %}>{{ m.nom_complet }}</option>{% endfor %}</select>
+<button class="btn">Enregistrer</button></form></details>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="demarrer"><button class="btn {% if r.statut == 'odj_valide' %}btn-primary{% endif %}">Commencer la réunion</button></form>
+{% elif r.statut == "en_cours" %}<a class="btn btn-primary" href="{% url 'seance' r.pk %}">Reprendre la réunion en cours</a>
+{% else %}<a class="btn btn-primary" href="{% url 'compte_rendu' r.pk %}">Compte rendu</a>{% endif %}
+{% endblock %}

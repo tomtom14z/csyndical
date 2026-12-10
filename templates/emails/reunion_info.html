@@ -1,0 +1,2 @@
+{% extends "emails/_base.html" %}
+{% block corps %}<p style="margin-top:0">Bonjour {{ membre.prenom }}, {{ texte }}</p>{% include "emails/_bouton.html" with url=site_url|add:url libelle=libelle %}{% endblock %}

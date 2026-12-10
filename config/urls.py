@@ -9,6 +9,8 @@ from apps.accounts import views as comptes
 from apps.devis import views as devis
 from apps.lettre import views as lettre
 from apps.passerelle import views as passerelle
+from apps.reunions import views as reunions
+from apps.suivi import views as suivi
 from apps.syndic import views as syndic
 from apps.discussions import views as disc
 from apps.residence import views as res
@@ -78,6 +80,20 @@ urlpatterns = [
     path("lettres/<int:pk>/imprimer/", lettre.imprimer, name="imprimer_lettre"),
     path("lettres/adresses/", lettre.coproprietaires, name="coproprietaires"),
     path("lettre/desinscription/<str:jeton>/", lettre.desinscription, name="desinscription"),
+    # Suivi et réunions (lot 4)
+    path("suivi/", suivi.suivi, name="suivi"),
+    path("dossiers/<int:pk>/", suivi.dossier, name="dossier"),
+    path("sujets/<int:pk>/", suivi.sujet, name="sujet"),
+    path("messages/<int:pk>/a-traiter/", suivi.a_traiter, name="a_traiter_message"),
+    path("signaler/", suivi.signaler, name="signaler"),
+    path("actions/", suivi.actions, name="actions"),
+    path("echeancier/", suivi.echeancier, name="echeancier"),
+    path("calendrier/<str:jeton>.ics", suivi.calendrier, name="calendrier"),
+    path("assemblee-generale/", suivi.dossiers_ag, name="dossiers_ag"),
+    path("reunions/", reunions.reunions, name="reunions"),
+    path("reunions/<int:pk>/", reunions.reunion, name="reunion"),
+    path("reunions/<int:pk>/en-cours/", reunions.seance, name="seance"),
+    path("reunions/<int:pk>/compte-rendu/", reunions.compte_rendu, name="compte_rendu"),
     path("admin/", admin.site.urls),
 ]
 

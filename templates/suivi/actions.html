@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'suivi' %}?vue=actions">‹ Retour</a><h1 class="title">Ce qu'il y a à faire</h1></header>{% endblock %}
+{% block contenu %}
+<nav class="list">{% for a in actions %}
+<form method="post" class="row">{% csrf_token %}<input type="hidden" name="action" value="faite"><input type="hidden" name="id" value="{{ a.pk }}">
+<span class="row-text"><strong>{% if a.faite_le %}<s>{{ a.titre }}</s>{% else %}{{ a.titre }}{% endif %}</strong><span class="meta">{{ a.porteur.prenom|default:"Personne" }}{% if a.echeance %} · avant le {{ a.echeance|date:"j F" }}{% if not a.faite_le and a.echeance < aujourd_hui %} · <strong>en retard</strong>{% endif %}{% endif %}{% if a.dossier %} · {{ a.dossier }}{% endif %}</span></span>
+<button class="btn btn-small">{% if a.faite_le %}Pas fait{% else %}C'est fait{% endif %}</button></form>
+{% empty %}<p class="row">Rien à faire pour le moment.</p>{% endfor %}</nav>
+{% if not tout %}<a class="btn" href="?tout=1">Voir aussi ce qui est fait</a>{% endif %}
+<details class="card"><summary>Ajouter une chose à faire</summary>
+<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}
+<label class="label" for="titre">Quoi ?</label><input id="titre" class="field" name="titre" required>
+<label class="label" for="porteur">Qui s'en occupe ?</label><select id="porteur" class="field" name="porteur">{% for m in membres %}<option value="{{ m.pk }}" {% if m.pk == user.pk %}selected{% endif %}>{{ m.nom_complet }}</option>{% endfor %}</select>
+<label class="label" for="echeance">Pour quand ?</label><input id="echeance" class="field" type="date" name="echeance">
+<label class="label" for="dossier">Dossier</label><select id="dossier" class="field" name="dossier"><option value="">Aucun</option>{% for d in dossiers %}<option value="{{ d.pk }}">{{ d.titre }}</option>{% endfor %}</select>
+<button class="btn btn-primary">Ajouter</button></form></details>
+{% endblock %}

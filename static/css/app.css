@@ -133,3 +133,30 @@ textarea.field{min-height:5em;resize:vertical}
 .b-ai{background:var(--ia-fond);border:1px solid var(--ia-bord);border-bottom-left-radius:6px}
 .table-defile{overflow-x:auto}
 .aff-complet .tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+
+/* Lot 4 : suivi et réunions */
+.seg{display:flex;gap:.3em;background:var(--fond-2,#eef2f6);border-radius:12px;padding:.25em;flex-wrap:wrap}
+.seg a,.seg label{flex:1;text-align:center;padding:.6em .4em;border-radius:9px;text-decoration:none;color:inherit;font-weight:600;min-width:6em}
+.seg a.seg-on,.seg label:has(input:checked){background:#fff;color:#1F4F7A;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.seg input{position:absolute;opacity:0}
+.colonnes{display:none}
+.aff-complet .colonnes{display:flex;gap:.8em;overflow-x:auto;padding-bottom:.5em}
+.colonne{min-width:14em;flex:1;display:flex;flex-direction:column;gap:.5em}
+.carte-dossier{display:flex;flex-direction:column;gap:.2em;text-decoration:none;color:inherit}
+.etapes{list-style:none;padding:0;margin:.4em 0;display:flex;flex-direction:column;gap:.5em}
+.etapes>li{padding:.4em 0 .4em 1.6em;position:relative;color:#667}
+.etapes>li::before{content:"";position:absolute;left:.2em;top:.75em;width:.8em;height:.8em;border-radius:50%;border:2px solid #9ab}
+.etapes>li.etape-faite{color:inherit}.etapes>li.etape-faite::before{background:#2e7d4f;border-color:#2e7d4f}
+.etapes>li.etape-courante{color:inherit}.etapes>li.etape-courante::before{background:#1F4F7A;border-color:#1F4F7A}
+.attendus{list-style:none;padding:0;margin:.4em 0 0;display:flex;flex-direction:column;gap:.35em}
+.case{display:flex;align-items:center;gap:.6em;background:none;border:0;font:inherit;color:inherit;padding:.3em 0;cursor:pointer;text-align:left;min-height:44px}
+.case>span{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border:2px solid #1F4F7A;border-radius:6px;flex:none;color:#fff}
+.case-ok>span{background:#2e7d4f;border-color:#2e7d4f}
+.en-ligne{display:inline}
+.lien{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.mini{display:flex;gap:.25em;flex:none}
+.minuteur .temps{font-size:2.4em;font-weight:700;margin:.2em 0;font-variant-numeric:tabular-nums}
+.minuteur.en-retard .temps #reste{color:#b3261e}
+.choix{display:flex;flex-direction:column;gap:.4em}
+.minuteur .temps .meta{display:block;font-size:.4em;font-weight:400}
+.seg label{min-width:40%;padding:.5em .3em;line-height:1.2}

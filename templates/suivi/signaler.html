@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'suivi' %}">‹ Retour</a><h1 class="title">Signaler un problème</h1></header>{% endblock %}
+{% block contenu %}
+<p class="intro">Une fuite, une lampe grillée, une porte qui ferme mal… Les membres le verront et décideront quoi faire.</p>
+{% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:.6em">{% csrf_token %}
+<label class="label" for="titre">Qu'avez-vous vu ?</label><input id="titre" class="field" name="titre" required placeholder="Par exemple : fuite au plafond du garage">
+<label class="label" for="lieu">Où ?</label><input id="lieu" class="field" name="lieu" placeholder="Bâtiment, étage, place…">
+<label class="label" for="description">Détails (si besoin)</label><textarea id="description" class="field" name="description" rows="4"></textarea>
+<label class="label" for="photo">Photo (si vous en avez une)</label><input id="photo" class="field" type="file" name="photo" accept="image/*" capture="environment">
+<button class="btn btn-primary">Envoyer le signalement</button></form>
+{% endblock %}

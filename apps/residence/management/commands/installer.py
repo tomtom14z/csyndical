@@ -19,6 +19,8 @@ TACHES = [
     ("Relances du syndic proposées", "apps.syndic.services.proposer_relances", "D", None, 9),
     ("Rappel de l'envoi hebdomadaire au syndic", "apps.syndic.services.rappel_envoi_hebdomadaire", "W", None, 9),
     ("Lettre trimestrielle", "apps.lettre.services.lettre_trimestrielle", "D", None, 10),
+    ("Rappels des choses à faire", "apps.suivi.services.rappels_echeances", "D", None, 8),
+    ("Rappel de l'ordre du jour au syndic", "apps.reunions.services.rappel_odj", "D", None, 9),
 ]
 
 

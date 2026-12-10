@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'reunions' %}">‹ Réunions</a><span class="badge">{{ r.get_statut_display }}</span><h1 class="title">Compte rendu</h1><p class="meta">{{ r }}</p></header>{% endblock %}
+{% block contenu %}
+{% if r.statut == "terminee" or r.statut == "cr_validation" %}
+{% if r.audio %}<section class="card"><p>Un enregistrement est déposé.</p>
+{% if transcription_possible %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="transcrire"><button class="btn">Transcrire l'enregistrement</button></form>
+{% else %}<p class="meta">La transcription automatique n'est pas encore en place : le texte se prépare à partir des notes.</p>{% endif %}
+{% if r.transcription %}<details><summary>Lire la transcription</summary>{{ r.transcription|linebreaks }}</details>{% endif %}</section>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="rediger"><button class="btn {% if not r.cr_texte %}btn-primary{% endif %}">{% if r.cr_texte %}Refaire le premier jet{% else %}Préparer le compte rendu{% endif %}</button></form>
+<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}<input type="hidden" name="action" value="texte">
+<label class="label" for="t">Texte du compte rendu (vous pouvez le corriger)</label><textarea id="t" class="field" name="texte" rows="18">{{ r.cr_texte }}</textarea>
+<details class="complet-seul"><summary>Notes du secrétaire</summary><textarea class="field" name="notes" rows="6" aria-label="Notes">{{ r.notes }}</textarea></details>
+<button class="btn">Enregistrer ma correction</button></form>
+{% if r.statut == "terminee" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="soumettre"><button class="btn btn-primary">Demander l'accord des membres (72 h)</button></form>
+{% elif r.cr_validation %}<a class="btn btn-primary" href="{% url 'proposition' r.cr_validation.pk %}">Donner mon avis sur le compte rendu</a>{% endif %}
+{% else %}
+<section class="card">{{ r.cr_texte|linebreaks }}</section>
+{% if r.statut == "cr_valide" %}{% if peut_ecrire %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="envoyer"><button class="btn btn-primary">Envoyer le compte rendu au syndic</button></form>{% else %}<p class="meta">Le porte-parole enverra le compte rendu au syndic.</p>{% endif %}{% endif %}
+{% if r.cr_envoye_le %}<p class="done">Envoyé au syndic le {{ r.cr_envoye_le|date:"j F Y" }}.</p>{% endif %}
+{% endif %}
+{% endblock %}

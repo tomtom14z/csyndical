@@ -97,10 +97,15 @@ def amender(prop, auteur, titre, texte):
     prop.cloturee_le = timezone.now()
     prop.save(update_fields=["statut", "cloturee_le"])
     tour = prop.tour + 1 if prop.procedure == Proposition.CONSENTEMENT else prop.tour
-    echeance = max(prop.echeance, timezone.now() + timedelta(days=Reglages.actuels().delai_vote_jours))
+    r = Reglages.actuels()
+    if prop.objet_type:  # validation courte d'un envoi : le délai repart, sans s'allonger
+        echeance = timezone.now() + timedelta(hours=r.delai_validation_heures)
+    else:
+        echeance = max(prop.echeance, timezone.now() + timedelta(days=r.delai_vote_jours))
     return ouvrir(prop.discussion, auteur, titre, texte, prop.procedure, echeance=echeance,
                   options=ancienne_options, secret=prop.secret, justification_secret=prop.justification_secret,
-                  resultats_masques=prop.resultats_masques, precedente=prop, tour=tour)
+                  resultats_masques=prop.resultats_masques, precedente=prop, tour=tour,
+                  objet=(prop.objet_type, prop.objet_id) if prop.objet_type else None)
 
 
 @transaction.atomic

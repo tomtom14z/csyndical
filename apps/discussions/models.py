@@ -24,12 +24,25 @@ class Dossier(models.Model):
     description = models.TextField(blank=True)
     cree_le = models.DateTimeField(auto_now_add=True)
     archive = models.BooleanField(default=False)
+    # Suivi (lot 4) : phases et attendus copiés du modèle, modifiables
+    phases = models.JSONField(default=list, blank=True)
+    phase = models.PositiveSmallIntegerField(default=0)
+    porteur = models.ForeignKey("accounts.Membre", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    echeance = models.DateField("échéance", null=True, blank=True)
+    pour_ag = models.BooleanField("à présenter à l'AG", default=False)
 
     class Meta:
         ordering = ["titre"]
 
     def __str__(self):
         return self.titre
+
+    def get_absolute_url(self):
+        return reverse("dossier", args=[self.pk])
+
+    @property
+    def nom_phase(self):
+        return self.phases[self.phase]["nom"] if self.phases and self.phase < len(self.phases) else ""
 
 
 class Discussion(models.Model):

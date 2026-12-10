@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{{ r.get_absolute_url }}">‹ Ordre du jour</a><h1 class="title">Réunion en cours</h1></header>{% endblock %}
+{% block contenu %}
+{% if point %}
+<section class="card minuteur" id="minuteur" data-debut="{{ debut_point }}" data-duree="{{ duree_point }}">
+<p class="meta">Point {{ point.ordre }} sur {{ points|length }} · {{ point.get_objectif_display }}{% if point.porteur %} · {{ point.porteur.prenom }}{% endif %}</p>
+<h2 class="card-title">{{ point.titre }}</h2>
+<p class="temps" aria-live="polite"><span id="reste">{{ point.duree_totale_min }}:00</span> <span class="meta">restantes sur {{ point.duree_totale_min }} min</span></p>
+<p class="warnbox" id="alerte" hidden>Le temps prévu est presque écoulé.</p>
+<div id="depasse" hidden><p class="warnbox">Le temps est dépassé. Que fait-on ?</p>
+<form method="post" class="choix">{% csrf_token %}<button class="btn" name="action" value="prolonger">5 minutes de plus</button><button class="btn" name="action" value="reporter">Reporter à une autre fois</button><button class="btn" name="action" value="en_ligne">Continuer dans l'appli</button></form></div>
+<form method="post">{% csrf_token %}<button class="btn btn-primary" name="action" value="suivant">Point suivant</button></form>
+</section>
+{% else %}<p class="intro">Tous les points ont été vus.</p>{% endif %}
+<section class="card"><h2 class="card-title">Noter</h2>
+<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}<input type="hidden" name="action" value="noter">
+<div class="seg" role="radiogroup" aria-label="Type">{% for v, l in types %}<label><input type="radio" name="type" value="{{ v }}" {% if v == "note" %}checked{% endif %}> {{ l }}</label>{% endfor %}</div>
+<textarea class="field" name="texte" rows="3" aria-label="Texte" required></textarea>
+<details><summary>Qui, pour quand (actions et engagements)</summary>
+<select class="field" name="porteur" aria-label="Qui"><option value="">—</option>{% for m in membres %}<option value="{{ m.pk }}">{{ m.nom_complet }}</option>{% endfor %}</select>
+<input class="field" type="date" name="echeance" aria-label="Pour quand"></details>
+<button class="btn">Noter</button></form>
+{% for s in saisies %}<p class="meta"><strong>{{ s.get_type_display }}</strong> : {{ s.texte }}{% if s.porteur %} ({{ s.porteur.prenom }}{% if s.echeance %}, {{ s.echeance|date:"j/m" }}{% endif %}){% endif %}</p>{% endfor %}
+</section>
+<details class="card"><summary>Présents et enregistrement</summary>
+<form method="post" style="display:flex;flex-direction:column;gap:.4em">{% csrf_token %}<input type="hidden" name="action" value="presences">
+{% for p in presences %}<div class="row"><span class="row-text">{{ p.membre.nom_complet }}</span>
+<label class="opt"><input type="checkbox" name="presents" value="{{ p.membre_id }}" {% if p.present %}checked{% endif %}> présent</label>
+<label class="opt"><input type="checkbox" name="accords" value="{{ p.membre_id }}" {% if p.accord_enregistrement %}checked{% endif %}> d'accord pour enregistrer</label></div>{% endfor %}
+{% if r.avec_syndic %}<label class="opt"><input type="checkbox" name="accord_syndic" value="1" {% if r.accord_enregistrement %}checked{% endif %}> <span class="opt-text">Le syndic est d'accord pour être enregistré</span></label>{% endif %}
+<button class="btn">Enregistrer</button></form>
+{% if autorise %}<form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:.4em">{% csrf_token %}<input type="hidden" name="action" value="audio">
+<label class="label" for="audio">Déposer l'enregistrement (après la réunion)</label><input id="audio" class="field" type="file" name="audio" accept="audio/*" capture>
+<button class="btn">Déposer</button></form>
+<p class="meta">L'enregistrement sert seulement à préparer le compte rendu. Il est effacé dès que le compte rendu est validé.</p>
+{% else %}<p class="meta">Pour enregistrer, tous les présents{% if r.avec_syndic %} et le syndic{% endif %} doivent être d'accord.</p>{% endif %}
+</details>
+<form method="post">{% csrf_token %}<button class="btn btn-danger" name="action" value="terminer">Terminer la réunion</button></form>
+<script>
+(function () {
+  var b = document.getElementById('minuteur'); if (!b) return;
+  var debut = +b.dataset.debut, duree = +b.dataset.duree, alerte = document.getElementById('alerte'),
+      depasse = document.getElementById('depasse'), reste = document.getElementById('reste');
+  function tic() {
+    var ecoule = (Date.now() - debut) / 1000, r = Math.round(duree - ecoule), a = Math.abs(r);
+    reste.textContent = (r < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0');
+    alerte.hidden = !(ecoule >= duree * 0.8 && r > 0);
+    depasse.hidden = r > 0;
+    b.classList.toggle('en-retard', r <= 0);
+  }
+  tic(); setInterval(tic, 1000);
+})();
+</script>
+{% endblock %}

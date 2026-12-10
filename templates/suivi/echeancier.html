@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'suivi' %}">‹ Retour</a><h1 class="title">Les dates à venir</h1></header>{% endblock %}
+{% block contenu %}
+{% regroup items by jour as jours %}
+{% for j in jours %}<h2 class="sec">{% if j.grouper == aujourd_hui %}Aujourd'hui{% else %}{{ j.grouper|date:"l j F" }}{% endif %}{% if j.grouper < aujourd_hui %} (passé){% endif %}</h2>
+<nav class="list">{% for e in j.list %}<a class="row" href="{{ e.url }}"><span class="row-text"><strong>{{ e.libelle }}</strong>{% if e.heure %}<span class="meta">à {{ e.heure|time:"H\hi" }}</span>{% endif %}</span><span class="chev"></span></a>{% endfor %}</nav>
+{% empty %}<p class="intro">Aucune date dans les mois qui viennent.</p>{% endfor %}
+<details class="card complet-seul"><summary>Voir ces dates dans l'agenda de mon téléphone</summary>
+{% if lien %}<p>Ajoutez cette adresse comme « calendrier par abonnement » dans votre agenda :</p><input class="field" readonly value="{{ lien }}" onclick="this.select()" aria-label="Adresse du calendrier">{% endif %}
+<form method="post">{% csrf_token %}<button class="btn">{% if lien %}Changer l'adresse (l'ancienne ne marchera plus){% else %}Créer mon adresse d'agenda{% endif %}</button></form></details>
+{% endblock %}

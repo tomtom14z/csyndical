@@ -7,6 +7,9 @@ ONGLETS = {
     "syndic": "syndic", "question": "syndic", "nouvelle_question": "syndic", "envoyer_syndic": "syndic",
     "bordereaux": "syndic",
     "registre": "decisions", "decision": "decisions",
+    "suivi": "menu", "dossier": "menu", "sujet": "menu", "signaler": "menu", "actions": "menu",
+    "echeancier": "menu", "dossiers_ag": "menu", "reunions": "menu", "reunion": "menu", "seance": "menu",
+    "compte_rendu": "menu",
     "menu": "menu", "reglages": "menu", "membres": "menu", "aide": "menu", "a_voter": "menu",
 }
 
