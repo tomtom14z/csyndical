@@ -4,7 +4,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
-from django.http import Http404, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -225,3 +225,10 @@ def dossiers_ag(request):
 def tableau_syndic(request):
     return render(request, "suivi/tableau_syndic.html", {"s": ag.statistiques_syndic(),
                                                          "imprimer": request.GET.get("imprimer")})
+
+
+def photo_sujet(request, pk):
+    s = get_object_or_404(Sujet, pk=pk)
+    if not s.photo:
+        raise Http404
+    return FileResponse(s.photo.open("rb"))

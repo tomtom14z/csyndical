@@ -10,6 +10,7 @@ def _reglages(settings, db):
     from django_q.conf import Conf
 
     Conf.SYNC = True
+    settings.ASSISTANT_PAYANT_SANS_CONFIRMATION = True  # les tests simulent le modèle payant
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     settings.STORAGES["staticfiles"]["BACKEND"] = "django.contrib.staticfiles.storage.StaticFilesStorage"
 

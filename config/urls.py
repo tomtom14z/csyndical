@@ -69,6 +69,7 @@ urlpatterns = [
     path("documents/<int:pk>/", devis.fichier, {"modele": "document"}, name="fichier_document"),
     path("assistant/", devis.journal_ia, name="journal_ia"),
     path("assistant/basculer/", devis.basculer_assistant, name="basculer_assistant"),
+    path("assistant/tache/<str:code>/", devis.tache_assistant, name="tache_assistant"),
     path("assistant/<int:discussion_pk>/<str:fonction>/", devis.demander, name="demander_assistant"),
     # Syndic, mails, lettre (lot 3)
     path("syndic/", syndic.accueil, name="syndic"),
@@ -89,6 +90,7 @@ urlpatterns = [
     path("sujets/<int:pk>/", suivi.sujet, name="sujet"),
     path("messages/<int:pk>/a-traiter/", suivi.a_traiter, name="a_traiter_message"),
     path("signaler/", suivi.signaler, name="signaler"),
+    path("sujets/<int:pk>/photo/", suivi.photo_sujet, name="photo_sujet"),
     path("actions/", suivi.actions, name="actions"),
     path("echeancier/", suivi.echeancier, name="echeancier"),
     path("calendrier/<str:jeton>.ics", suivi.calendrier, name="calendrier"),
@@ -110,6 +112,7 @@ urlpatterns = [
     path("historique/", historique.accueil, name="historique"),
     path("historique/dossier/<int:pk>/", historique.lot, name="historique_lot"),
     path("historique/documents/", historique.pieces, name="historique_pieces"),
+    path("historique/documents/<int:pk>/", historique.fichier_piece, name="historique_fichier"),
     path("admin/", admin.site.urls),
 ]
 

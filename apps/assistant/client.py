@@ -42,6 +42,31 @@ class AssistantIndisponible(Exception):
     pass
 
 
+# Tâches de l'assistant. Chacune passe au modèle payant seulement après accord d'un administrateur.
+TACHES = {
+    "analyse_devis": ("Lire un devis", "0,10"),
+    "analyse_facture": ("Contrôler une facture", "0,10"),
+    "comparatif": ("Comparer des devis", "0,15"),
+    "resume": ("Résumer une discussion", "0,05"),
+    "reperage_questions": ("Repérer les questions pour le syndic", "0,05"),
+    "question": ("Répondre quand on écrit @assistant", "0,05"),
+    "lettre_coproprietaires": ("Lettre aux copropriétaires", "0,10"),
+    "compte_rendu": ("Compte rendu de réunion", "0,30"),
+    "rapport_ag": ("Rapport du conseil à l'AG", "0,10"),
+    "historique_tri": ("Historique : trier les mails", "0,01 pour 60 conversations"),
+    "historique_synthese": ("Historique : résumer chaque dossier", "0,50 par dossier"),
+}
+
+
+def payant_autorise(fonction):
+    return settings.ASSISTANT_PAYANT_SANS_CONFIRMATION or fonction in (Reglages.actuels().taches_payantes or [])
+
+
+def fournisseur(fonction):
+    """« payant » si un administrateur l'a autorisé pour cette tâche, sinon « local »."""
+    return "payant" if payant_autorise(fonction) else "local"
+
+
 def depense_du_mois():
     debut = timezone.localdate().replace(day=1)
     total = RequeteIA.objects.filter(quand__date__gte=debut, ponctuel=False).aggregate(
@@ -57,12 +82,20 @@ def etat_budget():
             "actif": r.assistant_actif}
 
 
-def verifier_disponible(ponctuel=False):
+def verifier_disponible(ponctuel=False, fonction=None):
+    from . import local
+
     r = Reglages.actuels()
     if not r.assistant_actif:
         raise AssistantIndisponible("L'assistant est désactivé par un administrateur.")
+    if fournisseur(fonction) == "local":
+        if not local.configure():
+            raise AssistantIndisponible(
+                "Aucun modèle local n'est installé. Un administrateur peut autoriser le modèle payant pour la tâche "
+                f"« {TACHES.get(fonction, (fonction,))[0]} » (Menu > Assistant).")
+        return
     if not getattr(settings, "ANTHROPIC_API_KEY", ""):
-        raise AssistantIndisponible("L'assistant n'est pas encore configuré (clé d'accès manquante).")
+        raise AssistantIndisponible("Le modèle payant n'est pas configuré (clé d'accès manquante).")
     if not ponctuel and depense_du_mois() >= Decimal(r.budget_ia_mensuel_eur):
         raise AssistantIndisponible("Le budget mensuel de l'assistant est atteint. Il reprendra le mois prochain.")
 
@@ -88,8 +121,12 @@ def image(fichier, type_mime):
 
 def appeler(fonction, contenu, membre=None, schema=None, recherche_web=False, ponctuel=False, effort="medium",
             consignes=CONSIGNES, modele=None):
-    """Envoie une demande. `contenu` : liste de blocs (texte, documents). Renvoie le texte ou le JSON décodé."""
-    verifier_disponible(ponctuel)
+    """Envoie une demande. `contenu` : liste de blocs (texte, documents). Renvoie le texte ou le JSON décodé.
+
+    Le modèle local est utilisé, sauf pour les tâches qu'un administrateur a passées au modèle payant."""
+    verifier_disponible(ponctuel, fonction)
+    if fournisseur(fonction) == "local":
+        return _appeler_local(fonction, contenu, membre, schema, recherche_web, ponctuel, consignes)
     modele = modele or settings.ASSISTANT_MODELE
     params = {
         "model": modele,
@@ -139,6 +176,29 @@ def appeler(fonction, contenu, membre=None, schema=None, recherche_web=False, po
     if schema:
         return json.loads(texte)
     return texte
+
+
+def _appeler_local(fonction, contenu, membre, schema, recherche_web, ponctuel, consignes):
+    from . import local
+
+    texte_demande = "\n".join(b.get("text", f"[{b.get('type')}]") for b in contenu)[:4000]
+    journal = RequeteIA(membre=membre if getattr(membre, "pk", None) else None, fonction=fonction,
+                        demande=texte_demande, modele=f"local : {settings.ASSISTANT_LOCAL_MODELE}", ponctuel=ponctuel,
+                        cout_eur=Decimal(0))
+    try:
+        texte, entree, sortie, nom, coupe = local.appeler(consignes, contenu, schema, recherche_web)
+    except local.ModeleLocalIndisponible as e:
+        journal.erreur = str(e)
+        journal.save()
+        raise AssistantIndisponible(
+            f"{e} Réessayez plus tard, ou un administrateur peut autoriser le modèle payant pour la tâche "
+            f"« {TACHES.get(fonction, (fonction,))[0]} » (Menu > Assistant).") from e
+    journal.jetons_entree, journal.jetons_sortie, journal.modele = entree, sortie, f"local : {nom}"[:60]
+    journal.reponse = texte[:20000]
+    if coupe:
+        journal.erreur = "Demande trop longue pour le modèle local : la fin a été coupée."
+    journal.save()
+    return json.loads(texte) if schema else texte
 
 
 def _alerte_budget():

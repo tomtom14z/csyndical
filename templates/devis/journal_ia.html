@@ -4,6 +4,9 @@
 <section class="card"><p><strong>Ce mois-ci : {{ budget.depense|floatformat:2 }} € sur {{ budget.plafond }} €</strong> ({{ budget.pourcentage }} %).</p>
 <p class="meta">L'assistant est {% if budget.actif %}activé{% else %}<strong>désactivé</strong>{% endif %}.</p>
 {% if user.est_admin_technique %}<form method="post" action="{% url 'basculer_assistant' %}">{% csrf_token %}<button class="btn {% if budget.actif %}btn-danger{% endif %}">{% if budget.actif %}Désactiver l'assistant{% else %}Réactiver l'assistant{% endif %}</button></form>{% endif %}</section>
+<section class="card"><h2 class="card-title">Quel modèle pour quelle tâche ?</h2>
+<p class="meta">{% if local %}Modèle local (gratuit, rien ne sort de la maison) : {{ modele_local }}.{% else %}<strong>Aucun modèle local n'est installé.</strong>{% endif %} Chaque tâche passe au modèle payant seulement si un administrateur le confirme.</p>
+<ul class="list">{% for t in taches %}<li class="row"><span class="row-text"><strong>{{ t.libelle }}</strong><span class="meta">{% if t.mode == "payant" %}Modèle payant (environ {{ t.prix }} € à chaque fois){% else %}Modèle local, gratuit{% endif %}</span></span>{% if user.est_admin_technique %}<a class="btn btn-small" href="{% url 'tache_assistant' t.code %}">Changer</a>{% endif %}</li>{% endfor %}</ul></section>
 <p class="intro">Tout ce qu'on demande à l'assistant est noté ici, et visible par tous les membres.</p>
 <ul class="list">{% for r in requetes %}<li class="row"><span class="row-text"><strong>{{ r.get_fonction_display|default:r.fonction }} · {{ r.membre.prenom|default:"automatique" }}</strong>
 <span class="meta">{{ r.quand|date:"j/m H:i" }} · {{ r.cout_eur|floatformat:3 }} €{% if r.erreur %} · erreur : {{ r.erreur }}{% endif %}</span>

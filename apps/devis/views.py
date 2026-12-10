@@ -202,8 +202,43 @@ def ajouter_document(request):
 # --- Journal de l'assistant -------------------------------------------------------
 
 def journal_ia(request):
-    return render(request, "devis/journal_ia.html", {"requetes": RequeteIA.objects.select_related("membre")[:200],
-                                                     "budget": etat_budget()})
+    from django.conf import settings as reglages_site
+
+    from apps.assistant import local
+    from apps.assistant.client import TACHES, fournisseur
+    taches = [{"code": code, "libelle": libelle, "prix": prix, "mode": fournisseur(code)}
+              for code, (libelle, prix) in TACHES.items()]
+    return render(request, "devis/journal_ia.html", {
+        "requetes": RequeteIA.objects.select_related("membre")[:200], "budget": etat_budget(), "taches": taches,
+        "local": local.configure(), "modele_local": reglages_site.ASSISTANT_LOCAL_MODELE,
+        "cle_payante": bool(reglages_site.ANTHROPIC_API_KEY)})
+
+
+def tache_assistant(request, code):
+    """Passer une tâche au modèle payant, ou revenir au modèle local : toujours après confirmation."""
+    from django.db.models import Avg
+
+    from apps.assistant.client import TACHES, fournisseur
+    if code not in TACHES or not request.user.est_admin_technique:
+        raise Http404
+    r = Reglages.actuels()
+    payant = fournisseur(code) == "payant"
+    if request.method == "POST":
+        taches = set(r.taches_payantes or [])
+        if payant:
+            taches.discard(code)
+        else:
+            taches.add(code)
+        r.taches_payantes = sorted(taches)
+        r.save(update_fields=["taches_payantes"])
+        Journal.noter(request.user, "tache_ia_payante" if not payant else "tache_ia_locale", TACHES[code][0])
+        messages.success(request, "C'est enregistré.")
+        return redirect("journal_ia")
+    passes = RequeteIA.objects.filter(fonction=code).exclude(modele__startswith="local")
+    return render(request, "devis/tache_assistant.html", {
+        "code": code, "libelle": TACHES[code][0], "prix": TACHES[code][1], "payant": payant,
+        "moyenne": passes.aggregate(m=Avg("cout_eur"))["m"], "nb_locales": RequeteIA.objects.filter(
+            fonction=code, modele__startswith="local").count(), "budget": etat_budget()})
 
 
 @require_POST

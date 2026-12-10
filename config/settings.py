@@ -100,8 +100,10 @@ LOGIN_REDIRECT_URL = "accueil"
 
 # Session longue sur l'appareil : 1 an.
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 365
-SESSION_COOKIE_SECURE = not DEBUG
-CSRF_COOKIE_SECURE = not DEBUG
+# Essai à la maison sans HTTPS : HTTPS=0 dans le fichier .env
+HTTPS = env_bool("HTTPS", not DEBUG)
+SESSION_COOKIE_SECURE = HTTPS
+CSRF_COOKIE_SECURE = HTTPS
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 LANGUAGE_CODE = "fr-fr"
@@ -151,6 +153,14 @@ TRANSCRIPTION_SERVICE = env("TRANSCRIPTION_SERVICE", "")
 VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY", "")
 VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY", "")
 VAPID_CONTACT = env("VAPID_CONTACT", "contact@example.invalid")
+
+# Modèle local (Ollama), essayé en premier pour chaque tâche. Exemple : http://192.168.1.20:11434
+ASSISTANT_LOCAL_URL = env("ASSISTANT_LOCAL_URL", "")
+ASSISTANT_LOCAL_MODELE = env("ASSISTANT_LOCAL_MODELE", "")
+ASSISTANT_LOCAL_CONTEXTE = int(env("ASSISTANT_LOCAL_CONTEXTE", "16384"))
+ASSISTANT_LOCAL_IMAGES = env_bool("ASSISTANT_LOCAL_IMAGES", False)
+# Passer toutes les tâches au modèle payant sans accord tâche par tâche (déconseillé)
+ASSISTANT_PAYANT_SANS_CONFIRMATION = env_bool("ASSISTANT_PAYANT_SANS_CONFIRMATION", False)
 
 # Assistant IA (API d'Anthropic)
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", "")

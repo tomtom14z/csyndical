@@ -23,6 +23,7 @@ class Reglages(models.Model):
     heures_calmes_fin = models.TimeField("fin des heures calmes", default="08:00")
     # Assistant IA
     assistant_actif = models.BooleanField("assistant activé", default=True)
+    taches_payantes = models.JSONField("tâches autorisées sur le modèle payant", default=list, blank=True)
     budget_ia_mensuel_eur = models.PositiveSmallIntegerField("budget mensuel de l'assistant (€)", default=15)
     alerte_budget_mois = models.CharField(max_length=7, blank=True, editable=False)
     # Seuils votés en AG (0 = pas de seuil)

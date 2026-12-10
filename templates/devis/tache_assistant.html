@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'journal_ia' %}">‹ Retour</a><h1 class="title">{{ libelle }}</h1></header>{% endblock %}
+{% block contenu %}
+{% if payant %}
+<p class="intro">Cette tâche utilise aujourd'hui le <strong>modèle payant</strong>. Revenir au modèle local la rend gratuite, avec des réponses souvent moins fines.</p>
+<form method="post">{% csrf_token %}<button class="btn btn-primary">Revenir au modèle local (gratuit)</button></form>
+{% else %}
+<p class="intro">Cette tâche utilise aujourd'hui le <strong>modèle local</strong>, gratuit{% if nb_locales %} ({{ nb_locales }} essai{{ nb_locales|pluralize }} jusqu'ici, à voir dans le journal){% endif %}.</p>
+<section class="card"><p style="margin:0">Avec le modèle payant (Claude, d'Anthropic) :</p><ul>
+<li>réponses plus sûres, documents scannés et photos lus, recherche sur internet possible ;</li>
+<li>coût : environ <strong>{{ prix }} €</strong> à chaque fois{% if moyenne %} (moyenne constatée : {{ moyenne|floatformat:2 }} €){% endif %} ;</li>
+<li>le texte de la demande est envoyé à Anthropic pour être traité.</li></ul>
+<p class="meta">Budget du mois : {{ budget.depense|floatformat:2 }} € dépensés sur {{ budget.plafond }} €.</p></section>
+<form method="post">{% csrf_token %}<button class="btn btn-primary">Je confirme : passer cette tâche au modèle payant</button></form>
+{% endif %}
+<a class="btn" href="{% url 'journal_ia' %}">Ne rien changer</a>
+{% endblock %}

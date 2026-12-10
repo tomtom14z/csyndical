@@ -4,6 +4,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib import messages
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django_q.tasks import async_task
 
@@ -99,3 +100,10 @@ def pieces(request):
     return render(request, "historique/pieces.html", {
         "pieces": PieceImportee.objects.filter(statut="a_ranger").select_related("lot")[:50],
         "categories": Document.CATEGORIES, "dossiers": Dossier.objects.filter(archive=False)})
+
+
+def fichier_piece(request, pk):
+    p = get_object_or_404(PieceImportee, pk=pk, statut="a_ranger")
+    if not p.fichier:
+        raise Http404
+    return FileResponse(p.fichier.open("rb"), content_type=p.type_mime or "application/octet-stream")

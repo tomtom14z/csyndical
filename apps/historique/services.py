@@ -153,9 +153,15 @@ def estimer(imp):
     tri_in, tri_out = n * 250, n * 40
     nb_lots = max(1, n // 6)
     synth_in, synth_out = caracteres / 3.5 + nb_lots * 1500, nb_lots * 5000
+    from apps.assistant.client import fournisseur
+
     pt_in, pt_out = _prix(MODELE_TRI)
     ps_in, ps_out = _prix(settings.ASSISTANT_MODELE)
-    usd = (tri_in * pt_in + tri_out * pt_out + synth_in * ps_in + synth_out * ps_out) / 1_000_000
+    usd = 0.0  # le modèle local ne coûte rien
+    if fournisseur("historique_tri") == "payant":
+        usd += (tri_in * pt_in + tri_out * pt_out) / 1_000_000
+    if fournisseur("historique_synthese") == "payant":
+        usd += (synth_in * ps_in + synth_out * ps_out) / 1_000_000
     return Decimal(str(round(usd * settings.TAUX_USD_EUR * 1.2, 2)))
 
 

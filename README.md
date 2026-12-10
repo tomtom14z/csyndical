@@ -21,7 +21,7 @@ Le cahier des charges et les maquettes validées font référence. Cette version
 
 - Fiches de devis et de factures, comparatif côte à côte, « Soumettre au vote » prérempli, alertes de seuils votés en AG, facture comparée au devis accepté.
 - Bibliothèque de documents (versions), annuaire des prestataires.
-- Assistant (API d'Anthropic) : analyse de devis, comparatif, résumé de fil, repérage de questions, réponses citant les documents. Signé « Assistant », journal des demandes et de leur coût, plafond mensuel avec alerte à 80 %.
+- Assistant : modèle local gratuit (Ollama) essayé d'abord ; une tâche ne passe au modèle payant (API d'Anthropic) qu'après accord d'un administrateur. Fonctions : analyse de devis, comparatif, résumé de fil, repérage de questions, réponses citant les documents. Signé « Assistant », journal des demandes et de leur coût, plafond mensuel avec alerte à 80 %.
 
 ## Lot 3 : email et syndic
 
@@ -47,6 +47,10 @@ Le cahier des charges et les maquettes validées font référence. Cette version
 - Export .mbox de la messagerie (et documents d'un dossier) ; les mails sont regroupés en conversations, citations et signatures retirées.
 - L'assistant écarte les mails hors sujet (petit modèle, peu coûteux), range le reste par dossier, puis rédige pour chaque dossier une synthèse neutre, les décisions retrouvées, les échanges avec le syndic et les sujets en suspens.
 - Coût estimé avant de lancer, budget séparé et plafonné. Tout reste « à vérifier » jusqu'à l'accord des membres (72 h, plusieurs dossiers à la fois). Publication sans aucun envoi : synthèse dans le dossier, décisions H-2025-001 « reconstituées à partir des archives », questions historiques, sujets dans « À trier ». Les mails eux-mêmes ne sont jamais publiés.
+
+## Essayer à la maison
+
+Voir [docs/essai-a-la-maison.md](docs/essai-a-la-maison.md) : Docker sur un NAS ou un Mac, modèle local gratuit (Ollama), sans domaine ni boîte mail.
 
 ## Essayer sur un ordinateur (développement)
 

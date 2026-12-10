@@ -3,7 +3,7 @@
 {% block contenu %}
 {% if s.description %}<section class="card">{{ s.description|linebreaks }}</section>{% endif %}
 {% if s.lieu %}<p class="meta">Où : {{ s.lieu }}</p>{% endif %}
-{% if s.photo %}<img src="{{ s.photo.url }}" alt="Photo jointe" style="max-width:100%;border-radius:12px">{% endif %}
+{% if s.photo %}<img src="{% url 'photo_sujet' s.pk %}" alt="Photo jointe" style="max-width:100%;border-radius:12px">{% endif %}
 {% if s.message %}<a class="btn" href="{{ s.message.discussion.get_absolute_url }}#m{{ s.message.pk }}">Voir le message d'origine</a>{% endif %}
 {% if s.statut == "a_trier" %}
 <h2 class="sec">Que fait-on ?</h2>
