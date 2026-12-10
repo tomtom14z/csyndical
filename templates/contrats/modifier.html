@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% if c.pk %}{{ c.get_absolute_url }}{% else %}{% url 'contrats' %}{% endif %}">‹ Retour</a><h1 class="title">{% if c.pk %}Modifier le contrat{% else %}Nouveau contrat{% endif %}</h1></header>{% endblock %}
+{% block contenu %}
+{% for e in erreurs %}<p class="erreur">{{ e }}</p>{% endfor %}
+<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}
+<label class="label" for="objet">De quoi s'agit-il ?</label><input id="objet" class="field" name="objet" value="{{ c.objet }}" required placeholder="Par exemple : entretien de l'ascenseur">
+<label class="label" for="prestataire">Entreprise</label><select id="prestataire" class="field" name="prestataire"><option value="">—</option>{% for p in prestataires %}<option value="{{ p.pk }}" {% if c.prestataire_id == p.pk %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+<label class="label" for="echeance">Fin de la période en cours</label><input id="echeance" class="field" type="date" name="echeance" value="{{ c.echeance|date:'Y-m-d' }}" required>
+<label class="opt"><input type="checkbox" name="reconduction_tacite" value="1" {% if c.reconduction_tacite %}checked{% endif %}> <span class="opt-text">Il se renouvelle tout seul si on ne fait rien</span></label>
+<label class="label" for="preavis">Préavis pour résilier (en mois)</label><input id="preavis" class="field" type="number" min="0" name="preavis_mois" value="{{ c.preavis_mois }}">
+<label class="label" for="montant">Prix par an (€ TTC)</label><input id="montant" class="field" inputmode="decimal" name="montant_annuel" value="{{ c.montant_annuel|default_if_none:'' }}">
+<details class="card"><summary>Plus de détails</summary><div style="display:flex;flex-direction:column;gap:.5em">
+<label class="label" for="duree">Durée d'une période (en mois)</label><input id="duree" class="field" type="number" min="1" name="duree_mois" value="{{ c.duree_mois }}">
+<label class="label" for="debut">Date de début</label><input id="debut" class="field" type="date" name="debut" value="{{ c.debut|date:'Y-m-d' }}">
+<label class="label" for="revision">Révision des prix</label><input id="revision" class="field" name="revision" value="{{ c.revision }}">
+<label class="label" for="dossier">Dossier</label><select id="dossier" class="field" name="dossier"><option value="">—</option>{% for d in dossiers %}<option value="{{ d.pk }}" {% if c.dossier_id == d.pk %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+<label class="label" for="document">Contrat signé (bibliothèque)</label><select id="document" class="field" name="document"><option value="">—</option>{% for d in documents %}<option value="{{ d.pk }}" {% if c.document_id == d.pk %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+<label class="label" for="notes">Notes</label><textarea id="notes" class="field" name="notes" rows="4">{{ c.notes }}</textarea></div></details>
+<button class="btn btn-primary">Enregistrer</button></form>
+{% endblock %}

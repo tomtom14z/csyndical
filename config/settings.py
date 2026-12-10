@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     "apps.lettre",
     "apps.suivi",
     "apps.reunions",
+    "apps.notifications",
+    "apps.contrats",
 ]
 
 MIDDLEWARE = [
@@ -143,6 +145,11 @@ IMAP_PASSWORD = env("IMAP_PASSWORD", "")
 IMAP_DOSSIER = env("IMAP_DOSSIER", "INBOX")
 # Transcription des réunions : chemin d'une fonction (fichier, nom) -> texte. Vide tant que le service n'est pas choisi.
 TRANSCRIPTION_SERVICE = env("TRANSCRIPTION_SERVICE", "")
+
+# Notifications sur l'appareil (clés créées par « python manage.py cles_notifications »)
+VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY", "")
+VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY", "")
+VAPID_CONTACT = env("VAPID_CONTACT", "contact@example.invalid")
 
 # Assistant IA (API d'Anthropic)
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", "")

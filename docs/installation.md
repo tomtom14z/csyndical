@@ -41,4 +41,12 @@ Restaurer : déchiffrer avec `openssl enc -d -aes-256-cbc -pbkdf2 -pass file:.sa
 
 ## Tâches automatiques
 
-Le service `taches` clôture les votes à l'échéance (toutes les 5 minutes) et envoie les rappels (toutes les 30 minutes). Elles sont créées par la commande `installer`.
+Le service `taches` clôture les votes à l'échéance (toutes les 5 minutes), envoie les rappels, relève les mails, envoie les notifications retardées par les heures calmes, prévient avant les échéances des contrats et des actions. Elles sont créées (ou complétées après une mise à jour) par la commande `installer`, qu'on peut relancer sans risque.
+
+## Notifications sur le téléphone
+
+Une seule fois : `docker compose exec web python manage.py cles_notifications`, recopier les deux lignes dans `.env` (avec `VAPID_CONTACT=` une adresse de contact), puis `docker compose up -d`. Chaque membre active ensuite les notifications dans « Mes réglages ». Sur iPhone, l'appli doit d'abord être ajoutée à l'écran d'accueil (la page l'explique).
+
+## Export complet
+
+`docker compose exec web python manage.py exporter /app/fichiers/export.zip` : toutes les données et tous les fichiers dans une archive, à garder hors du serveur.

@@ -102,3 +102,16 @@ def dossiers_et_phases():
     from apps.discussions.models import Dossier
 
     return [f"{d.titre} : {d.nom_phase}" for d in Dossier.objects.filter(archive=False) if d.phases]
+
+
+class RapportAG(models.Model):
+    """Brouillon du compte rendu d'activité du CS à l'assemblée générale, tiré du registre."""
+
+    du = models.DateField()
+    au = models.DateField()
+    texte = models.TextField()
+    cree_le = models.DateTimeField(auto_now_add=True)
+    modifie_par = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["-cree_le"]

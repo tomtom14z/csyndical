@@ -16,6 +16,7 @@
 {% if code == "brouillon" %}<button class="btn btn-primary">Demander l'accord des membres (72 h)</button>
 <details class="complet-seul"><summary>Ou : déjà validées par une décision</summary><label class="label" for="dec">Numéro de la décision (ex. D-2026-014)</label><div class="row2"><input id="dec" class="field" name="decision"><button class="btn">Valider</button></div></details></form>{% endif %}
 {% endif %}{% endfor %}
+<a class="btn" href="{% url 'tableau_syndic' %}">Le syndic répond-il ? (délais, retards)</a>
 <div class="row2"><a class="btn" href="{% url 'bordereaux' %}">Envois passés</a><a class="btn" href="?closes=1">Questions terminées</a></div>
 {% if closes %}<nav class="list">{% for q in closes %}<a class="row" href="{{ q.get_absolute_url }}">{{ q.numero }} {{ q.texte|truncatechars:80 }}</a>{% endfor %}</nav>{% endif %}
 {% endblock %}

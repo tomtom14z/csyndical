@@ -94,7 +94,8 @@ def reglages(request):
             membre.save()
             messages.success(request, "C'est enregistré.")
         return redirect("reglages")
-    return render(request, "accounts/reglages.html", {"membre": membre, "M": Membre})
+    return render(request, "accounts/reglages.html", {"membre": membre, "M": Membre,
+                                                      "vapid": settings.VAPID_PUBLIC_KEY})
 
 
 def membres(request):

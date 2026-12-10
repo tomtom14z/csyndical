@@ -83,12 +83,16 @@ def retirer_point(point):
     _odj_change(reunion)
 
 
-def texte_odj(reunion):
+def texte_odj(reunion, pour_syndic=False):
+    """Ordre du jour ; la version du syndic ne contient que les points qui le concernent."""
     lignes = [f"{reunion.titre} — {timezone.localtime(reunion.date):%A %d/%m/%Y à %Hh%M}",
               f"Lieu : {reunion.lieu}" if reunion.lieu else "", ""]
-    for i, p in enumerate(reunion.points.all(), 1):
-        lignes.append(f"{i}. {p.titre} ({p.duree_min} min, {p.get_objectif_display().lower()})")
-    lignes += ["", f"Durée prévue : {reunion.duree_prevue} minutes."]
+    points = reunion.points.filter(pour_syndic=True) if pour_syndic else reunion.points.all()
+    for i, p in enumerate(points, 1):
+        lignes.append(f"{i}. {p.titre} ({p.duree_min} min" + ("" if pour_syndic else
+                                                                 f", {p.get_objectif_display().lower()}") + ")")
+    if not pour_syndic:
+        lignes += ["", f"Durée prévue : {reunion.duree_prevue} minutes."]
     return "\n".join(x for x in lignes if x is not None)
 
 
@@ -124,7 +128,11 @@ def envoyer_odj(reunion, membre):
     r = Reglages.actuels()
     if not r.email_syndic:
         raise RegleNonRespectee("L'adresse du syndic n'est pas renseignée (Administration > Réglages).")
-    texte = (f"Madame, Monsieur,\n\nVoici l'ordre du jour de notre prochaine réunion.\n\n{texte_odj(reunion)}\n\n"
+    if not reunion.points.filter(pour_syndic=True).exists():
+        raise RegleNonRespectee("Cochez « Question pour le syndic » sur les points qui le concernent : "
+                                "lui seul les recevra.")
+    texte = (f"Madame, Monsieur,\n\nVoici l'ordre du jour de notre prochaine réunion.\n\n"
+             f"{texte_odj(reunion, pour_syndic=True)}\n\n"
              "Merci de nous confirmer votre présence en répondant à ce message.\n\n"
              f"Cordialement,\nLe conseil syndical\n{r.nom_affiche}")
     sujet = f"[{r.nom_affiche}] Ordre du jour : {reunion}"
@@ -164,6 +172,20 @@ def demarrer(reunion, membre):
         point.statut, point.debut = "en_cours", timezone.now()
         point.save(update_fields=["statut", "debut"])
     Journal.noter(membre, "reunion_demarree", str(reunion))
+
+
+def bilan_temps(reunion):
+    """Temps prévu et temps réel par point, pour mieux calibrer la réunion suivante."""
+    lignes = []
+    for p in reunion.points.all():
+        reel = round((p.fin - p.debut).total_seconds() / 60) if p.debut and p.fin else None
+        lignes.append({"point": p, "prevu": p.duree_min, "reel": reel})
+    return lignes
+
+
+def quorum_atteint(reunion):
+    from apps.votes.services import membres_actifs, quorum
+    return reunion.presences.filter(present=True).count() >= quorum(membres_actifs().count())
 
 
 def point_en_cours(reunion):

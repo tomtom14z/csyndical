@@ -1,0 +1,1 @@
+Bonjour {{ membre.prenom }}, il y a du nouveau dans l'appli : {{ site_url }}{{ url }}

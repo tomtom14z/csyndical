@@ -122,9 +122,10 @@ def test_calendrier_ics(client, membres):
 def test_reunion_de_bout_en_bout(client, membres):
     d = Dossier.objects.create(titre="Ascenseur", modele="travaux")
     r = Reunion.objects.create(date=timezone.now() + timedelta(days=10), avec_syndic=True, cree_par=membres[0])
+    assert r.avec_syndic
     client.force_login(membres[0])
     client.post(r.get_absolute_url(), {"action": "point", "titre": "Pannes d'ascenseur", "duree": "15",
-                                       "objectif": "discussion", "dossier": d.pk})
+                                       "objectif": "discussion", "dossier": d.pk, "pour_syndic": "1"})
     client.post(r.get_absolute_url(), {"action": "point", "titre": "Budget", "duree": "10"})
     assert r.points.count() == 2
     client.post(r.get_absolute_url(), {"action": "soumettre"})
@@ -145,6 +146,7 @@ def test_reunion_de_bout_en_bout(client, membres):
     mail.outbox.clear()
     reu.envoyer_odj(r, membres[1])
     assert mail.outbox[-1].to == ["gestion@syndic.fr"] and "Pannes d'ascenseur" in mail.outbox[-1].body
+    assert "Budget" not in mail.outbox[-1].body  # le syndic ne reçoit que ses points
 
     # Séance
     client.post(r.get_absolute_url(), {"action": "demarrer"})

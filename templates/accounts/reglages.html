@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load static %}
 {% block entete %}<header class="top"><a class="back" href="{% url 'menu' %}">‹ Retour</a><h1 class="title">Mes réglages</h1></header>{% endblock %}
 {% block contenu %}
 <form method="post" style="display:flex;flex-direction:column;gap:1.2em">{% csrf_token %}
@@ -9,6 +9,19 @@
   {% include "accounts/_choix.html" with question="À quelle fréquence" nom="notif_frequence" choix=M.FREQUENCES actuel=membre.notif_frequence %}
   <button class="btn btn-primary">Enregistrer</button>
 </form>
+{% if vapid %}<section class="card" id="notif-appareil" data-cle="{{ vapid }}" data-url="{% url 'push_abonner' %}" data-csrf="{{ csrf_token }}">
+  <h2 class="sec">Notifications sur ce téléphone</h2>
+  <p id="notif-etat" aria-live="polite">Pour être prévenu sur cet appareil, appuyez sur le bouton puis sur « Autoriser ».</p>
+  <button type="button" class="btn btn-primary" id="notif-activer">Recevoir les notifications ici</button>
+  <div id="notif-iphone" class="warnbox" hidden>
+    <p><strong>Sur iPhone, en 3 étapes :</strong></p>
+    <ol><li>En bas de l'écran, touchez le bouton Partager (un carré avec une flèche vers le haut).</li>
+    <li>Choisissez « Sur l'écran d'accueil », puis « Ajouter ».</li>
+    <li>Ouvrez l'appli depuis sa nouvelle icône, revenez ici et touchez le bouton.</li></ol>
+  </div>
+  <p class="meta">Pas de notifications entre {{ reglages.heures_calmes_debut|time:"G\hi" }} et {{ reglages.heures_calmes_fin|time:"G\hi" }}, sauf urgence.</p>
+</section>
+<script src="{% static 'js/notifications.js' %}" defer></script>{% endif %}
 <section class="card">
   <h2 class="sec">Mon compte</h2>
   <dl class="kv"><dt>Nom</dt><dd>{{ membre.nom_complet }}</dd><dt>Email</dt><dd>{{ membre.email }}</dd>

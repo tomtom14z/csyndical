@@ -2,7 +2,7 @@
 
 Application web installable (PWA) qui donne au conseil syndical un espace pour discuter, voter et garder la trace de ses décisions. Pensée d'abord pour des personnes âgées : gros boutons, grands textes, mots simples, et tout est faisable par email.
 
-Le cahier des charges et les maquettes validées font référence. Cette version correspond au **lot 1 (le socle)**.
+Le cahier des charges et les maquettes validées font référence. Cette version contient les **lots 1 à 5**. L'import de l'historique (fait une fois, avant la mise en service) vient ensuite.
 
 ## Ce que fait le lot 1
 
@@ -17,7 +17,30 @@ Le cahier des charges et les maquettes validées font référence. Cette version
 - **Emails** : nouveau message, vote ouvert avec gros boutons de vote (une page de confirmation s'ouvre, sans mot de passe), rappels 2 jours puis 1 jour avant la fin, résultat.
 - **Journal** des actions sensibles, visible des administrateurs.
 
-Prévu dans les lots suivants : questions au syndic et réponses par mail (lot 3), devis et assistant IA (lot 2), réunions (lot 4), notifications sur le téléphone (lot 5).
+## Lot 2 : devis et assistant
+
+- Fiches de devis et de factures, comparatif côte à côte, « Soumettre au vote » prérempli, alertes de seuils votés en AG, facture comparée au devis accepté.
+- Bibliothèque de documents (versions), annuaire des prestataires.
+- Assistant (API d'Anthropic) : analyse de devis, comparatif, résumé de fil, repérage de questions, réponses citant les documents. Signé « Assistant », journal des demandes et de leur coût, plafond mensuel avec alerte à 80 %.
+
+## Lot 3 : email et syndic
+
+- Répondre à un mail de l'appli ajoute la réponse dans la bonne discussion ; un mail nouveau ouvre une discussion ; résumé quotidien.
+- Questions au syndic : panier, accord des membres en 72 h, envoi numéroté par le porte-parole, réponses du syndic rangées toutes seules, relances proposées après 15 jours.
+- Lettre aux copropriétaires préparée par l'assistant, corrigée et validée par les membres, envoyée par email et imprimable pour le hall.
+
+## Lot 4 : suivi et réunions
+
+- « À trier » (signalements avec photo, messages « À traiter »), étapes de chaque dossier avec choses à cocher, actions avec rappels, dates à venir et agenda du téléphone (.ics).
+- Réunions : ordre du jour validé puis envoyé au syndic (ses points seulement), mode réunion avec minuteur, prise de notes, compte rendu préparé, validé puis envoyé. Enregistrement seulement si tous sont d'accord, effacé après validation. La transcription automatique attend le choix du service (réglage `TRANSCRIPTION_SERVICE`).
+
+## Lot 5 : confort et pilotage
+
+- Notifications sur le téléphone ou l'ordinateur (Web Push, gratuit), heures calmes, email de rattrapage si la notification n'est pas ouverte en 2 h (« les deux »), email de secours si le téléphone ne répond plus. Clés à créer une fois : `python manage.py cles_notifications`.
+- Contrats récurrents : date limite pour résilier, alertes 3 mois puis 1 mois avant, reconduction, évolution des prix.
+- « Le syndic répond-il ? » : délais, retards, relances, année par année.
+- Préparer l'AG : bilan de la période imprimable en PDF, tableau des décisions, rapport du conseil préparé par l'assistant.
+- Export complet (données + fichiers) : `python manage.py exporter`.
 
 ## Essayer sur un ordinateur (développement)
 

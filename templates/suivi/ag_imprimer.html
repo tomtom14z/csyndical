@@ -1,0 +1,8 @@
+{% load static %}<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Bilan du conseil syndical</title><link rel="stylesheet" href="{% static 'css/app.css' %}">
+<style>body{background:#fff;font-size:12pt}main{max-width:19cm;margin:1cm auto}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px;text-align:left;vertical-align:top}@media print{.np{display:none}}</style></head>
+<body><main><p class="np"><button class="btn btn-primary" onclick="window.print()">Imprimer ou enregistrer en PDF</button></p>
+<p class="meta">{{ reglages.nom_affiche }} · {{ reglages.nom_residence }}</p>
+<h1>Bilan du conseil syndical</h1><p>Du {{ du|date:"j F Y" }} au {{ au|date:"j F Y" }}</p>
+{% if rapport %}<h2 class="sec">Rapport du conseil syndical</h2>{{ rapport.texte|linebreaks }}{% endif %}
+{% include "suivi/_bilan.html" %}
+</main></body></html>

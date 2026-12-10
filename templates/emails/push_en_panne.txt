@@ -1,0 +1,2 @@
+Bonjour {{ membre.prenom }}, les notifications n'arrivent plus sur votre téléphone (l'appli a peut-être été retirée de l'écran d'accueil, ou l'autorisation a été enlevée). En attendant, vous êtes prévenu par email.
+Pour les remettre : {{ site_url }}{{ url }}

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block entete %}<header class="top"><a class="back" href="{% url 'reunions' %}">‹ Réunions</a><span class="badge">{{ r.get_statut_display }}</span><h1 class="title">Compte rendu</h1><p class="meta">{{ r }}</p></header>{% endblock %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'reunions' %}">‹ Réunions</a><span class="badge">{{ r.get_statut_display }}</span><h1 class="title">Compte rendu</h1><p class="meta">{{ r }}</p></header>{% if bilan and r.fin %}<details class="card complet-seul"><summary>Temps prévu et temps réel</summary><table class="table"><thead><tr><th>Point</th><th>Prévu</th><th>Réel</th></tr></thead><tbody>{% for b in bilan %}<tr><td>{{ b.point.titre }}</td><td>{{ b.prevu }} min</td><td>{% if b.reel is not None %}{{ b.reel }} min{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></details>{% endif %}
+{% endblock %}
 {% block contenu %}
 {% if r.statut == "terminee" or r.statut == "cr_validation" %}
 {% if r.audio %}<section class="card"><p>Un enregistrement est déposé.</p>
@@ -18,4 +19,5 @@
 {% if r.statut == "cr_valide" %}{% if peut_ecrire %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="envoyer"><button class="btn btn-primary">Envoyer le compte rendu au syndic</button></form>{% else %}<p class="meta">Le porte-parole enverra le compte rendu au syndic.</p>{% endif %}{% endif %}
 {% if r.cr_envoye_le %}<p class="done">Envoyé au syndic le {{ r.cr_envoye_le|date:"j F Y" }}.</p>{% endif %}
 {% endif %}
+{% if bilan and r.fin %}<details class="card complet-seul"><summary>Temps prévu et temps réel</summary><table class="table"><thead><tr><th>Point</th><th>Prévu</th><th>Réel</th></tr></thead><tbody>{% for b in bilan %}<tr><td>{{ b.point.titre }}</td><td>{{ b.prevu }} min</td><td>{% if b.reel is not None %}{{ b.reel }} min{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></details>{% endif %}
 {% endblock %}

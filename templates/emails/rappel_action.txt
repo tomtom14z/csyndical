@@ -1,2 +1,2 @@
-Bonjour {{ membre.prenom }}, petit rappel : « {{ action }} » est à faire avant le {{ echeance|date:"l j F" }}.
+Bonjour {{ membre.prenom }}, petit rappel : « {{ action }} » est à faire avant le {{ echeance }}.
 Vos actions : {{ site_url }}{{ url }}

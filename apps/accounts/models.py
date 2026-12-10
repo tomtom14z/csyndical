@@ -55,6 +55,7 @@ class Membre(AbstractBaseUser, PermissionsMixin):
     est_assistant = models.BooleanField(default=False, editable=False)
     dernier_resume = models.DateTimeField(null=True, blank=True, editable=False)
     jeton_calendrier = models.CharField(max_length=40, blank=True, editable=False)
+    push_secours_averti = models.BooleanField(default=False, editable=False)
 
     objects = MembreManager()
 

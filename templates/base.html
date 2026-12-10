@@ -32,6 +32,7 @@
 </div>
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
+if (navigator.clearAppBadge) { navigator.clearAppBadge().catch(function () {}); }
 </script>
 </body>
 </html>

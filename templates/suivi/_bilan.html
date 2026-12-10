@@ -1,0 +1,13 @@
+<h2 class="sec">Décisions ({{ decisions|length }}, dont {{ nb_adoptees }} adoptées)</h2>
+<table class="table"><thead><tr><th>N°</th><th>Date</th><th>Dossier</th><th>Décision</th><th>Résultat</th></tr></thead><tbody>
+{% for d in decisions %}<tr><td><a href="{% url 'decision' d.numero %}">{{ d.numero }}</a></td><td>{{ d.date|date:"d/m/Y" }}</td><td>{{ d.proposition.discussion.dossier }}</td><td>{{ d.intitule }}</td><td>{{ d.resultat }}</td></tr>
+{% empty %}<tr><td colspan="5">Aucune décision sur la période.</td></tr>{% endfor %}</tbody></table>
+<h2 class="sec">Questions au syndic</h2>
+<dl class="kv"><dt>Envoyées</dt><dd>{{ syndic.envoyees }}</dd><dt>Avec réponse</dt><dd>{{ syndic.repondues }}</dd>
+<dt>Délai moyen de réponse</dt><dd>{% if syndic.delai_moyen is not None %}{{ syndic.delai_moyen }} jours{% else %}—{% endif %}</dd>
+<dt>Relances</dt><dd>{{ syndic.relances }}</dd><dt>Toujours sans réponse</dt><dd>{{ syndic.sans_reponse|length }}</dd></dl>
+{% if syndic.sans_reponse %}<ul>{% for x in syndic.sans_reponse %}<li>{{ x.q.numero }} ({{ x.q.dossier }}) : {{ x.q.texte|truncatechars:120 }} — depuis {{ x.jours }} jours</li>{% endfor %}</ul>{% endif %}
+<h2 class="sec">Dossiers</h2>
+<ul>{% for d in dossiers %}<li><strong>{{ d.titre }}</strong> : étape « {{ d.nom_phase }} »{% if d.pour_ag %} — à présenter à l'AG{% endif %}</li>{% empty %}<li>Aucun dossier actif.</li>{% endfor %}</ul>
+{% if contrats %}<h2 class="sec">Contrats</h2><ul>{% for c, h in contrats %}<li>{{ c }}{% if c.prestataire %} ({{ c.prestataire }}){% endif %}{% if c.montant_annuel %} : {{ c.montant_annuel|floatformat:"2g" }} € par an{% endif %}{% if h %} ({% if h > 0 %}+{% endif %}{{ h }} %){% endif %}</li>{% endfor %}</ul>{% endif %}
+<p class="meta">{{ reunions }} réunion{{ reunions|pluralize }} du conseil, {{ actions_faites }} action{{ actions_faites|pluralize }} menée{{ actions_faites|pluralize }} à bien.</p>

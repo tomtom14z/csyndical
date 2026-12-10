@@ -59,9 +59,19 @@ def envoyer(membre_id, sujet, gabarit, contexte=None, repere=None):
     log.info("Email « %s » envoyé à %s", sujet, membre.email)
 
 
-def programmer(membre, sujet, gabarit, contexte=None, repere=None):
-    """Met l'envoi dans la file de tâches (synchrone pendant les tests)."""
-    async_task(envoyer, membre.pk, sujet, gabarit, contexte or {}, repere)
+EMAIL_SEULEMENT = {"connexion", "resume_quotidien", "envoi_hebdo", "alerte_budget", "push_en_panne",
+                   "notification_secours"}
+
+
+def programmer(membre, sujet, gabarit, contexte=None, repere=None, urgent=False):
+    """Prévient un membre selon son réglage : email, téléphone, ou les deux (synchrone pendant les tests)."""
+    contexte = contexte or {}
+    if gabarit not in EMAIL_SEULEMENT and membre.notif_canal != "email":
+        from apps.notifications.services import prevenir
+        if prevenir(membre, sujet, gabarit, contexte, repere, urgent=urgent):
+            return
+    contexte.pop("mention", None)
+    async_task(envoyer, membre.pk, sujet, gabarit, contexte, repere)
 
 
 def envoyer_externe(destinataires, sujet, texte, expediteur=None, repondre_a=None, message_id=None,

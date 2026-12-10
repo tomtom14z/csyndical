@@ -1,7 +1,18 @@
 {% extends "base.html" %}
-{% block entete %}<header class="top"><a class="back" href="{% url 'suivi' %}">‹ Retour</a><h1 class="title">Pour l'assemblée générale</h1></header>{% endblock %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'menu' %}">‹ Retour</a><h1 class="title">Préparer l'assemblée générale</h1></header>{% endblock %}
 {% block contenu %}
 {% if reglages.date_ag %}<p class="intro">Assemblée générale le {{ reglages.date_ag|date:"l j F Y" }}.{% if reglages.date_limite_ag %} Dernier jour pour demander l'ajout d'une question : {{ reglages.date_limite_ag|date:"j F" }}.{% endif %}</p>{% endif %}
-<nav class="list">{% for d in dossiers %}<a class="row" href="{{ d.get_absolute_url }}"><span class="row-text"><strong>{{ d.titre }}</strong><span class="meta">Étape : {{ d.nom_phase }}</span></span><span class="chev"></span></a>
-{% empty %}<p class="row">Aucun dossier marqué « à présenter à l'AG ».</p>{% endfor %}</nav>
+<h2 class="sec">À présenter à l'AG</h2>
+<nav class="list">{% for d in pour_ag %}<a class="row" href="{{ d.get_absolute_url }}"><span class="row-text"><strong>{{ d.titre }}</strong><span class="meta">Étape : {{ d.nom_phase }}</span></span><span class="chev"></span></a>
+{% empty %}<p class="row">Aucun dossier marqué « à présenter à l'AG » (case à cocher dans chaque dossier).</p>{% endfor %}</nav>
+<section class="card"><h2 class="card-title">Rapport du conseil syndical</h2>
+{% if rapport %}<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}<input type="hidden" name="action" value="corriger">
+<label class="label" for="t">Texte (vous pouvez le corriger)</label><textarea id="t" class="field" name="texte" rows="14">{{ rapport.texte }}</textarea><button class="btn">Enregistrer ma correction</button></form>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="rapport"><button class="btn {% if not rapport %}btn-primary{% endif %}">{% if rapport %}Refaire le brouillon avec l'assistant{% else %}Préparer le rapport avec l'assistant{% endif %}</button></form>
+</section>
+<a class="btn btn-primary" href="?du={{ du|date:'Y-m-d' }}&au={{ au|date:'Y-m-d' }}&imprimer=1" target="_blank">Bilan à imprimer ou enregistrer en PDF</a>
+<a class="btn" href="{% url 'registre' %}?export=csv&du={{ du|date:'Y-m-d' }}&au={{ au|date:'Y-m-d' }}">Tableau des décisions (Excel)</a>
+<details class="card"><summary>Période : du {{ du|date:"j F Y" }} au {{ au|date:"j F Y" }}</summary>
+<form method="get" style="display:flex;flex-direction:column;gap:.5em"><label class="label" for="du">Du</label><input id="du" class="field" type="date" name="du" value="{{ du|date:'Y-m-d' }}"><label class="label" for="au">Au</label><input id="au" class="field" type="date" name="au" value="{{ au|date:'Y-m-d' }}"><button class="btn">Changer la période</button></form></details>
+<details class="card complet-seul"><summary>Voir le bilan ici</summary><div class="table-defile">{% include "suivi/_bilan.html" %}</div></details>
 {% endblock %}

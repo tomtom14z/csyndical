@@ -159,6 +159,10 @@ def registre(request):
         qs = qs.filter(annee=annee)
     if dossier:
         qs = qs.filter(proposition__discussion__dossier_id=dossier)
+    if request.GET.get("du"):
+        qs = qs.filter(date__date__gte=request.GET["du"])
+    if request.GET.get("au"):
+        qs = qs.filter(date__date__lte=request.GET["au"])
     if request.GET.get("export") == "csv":
         return _export_csv(qs)
     from apps.discussions.models import Dossier

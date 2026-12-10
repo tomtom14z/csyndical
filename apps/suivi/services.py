@@ -5,6 +5,7 @@ from datetime import date, datetime, time, timedelta
 from django.db.models.signals import post_save
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import date_format
 
 from apps.discussions.models import Dossier
 from apps.residence.emails import programmer
@@ -130,6 +131,11 @@ def echeancier(membre=None, depuis=None, jours=120):
     for q in Question.objects.filter(statut=Question.ENVOYEE, reponse_souhaitee_avant__range=(depuis, jusqua)):
         items.append(Echeance(q.reponse_souhaitee_avant, f"Réponse attendue du syndic : {q.numero}",
                               q.get_absolute_url(), "syndic"))
+    from apps.contrats.models import Contrat
+    for c in Contrat.objects.filter(actif=True):
+        if depuis <= c.limite_resiliation <= jusqua:
+            items.append(Echeance(c.limite_resiliation, f"Dernier jour pour changer le contrat : {c}",
+                                  c.get_absolute_url(), "contrat"))
     if r.date_limite_ag and depuis <= r.date_limite_ag <= jusqua:
         items.append(Echeance(r.date_limite_ag, "Dernier jour pour inscrire une question à l'AG", reverse("dossiers_ag"),
                               "ag"))
@@ -175,6 +181,6 @@ def rappels_echeances():
                 setattr(a, champ, True)  # trop tard pour le rappel à 7 jours : on garde celui de la veille
             else:
                 programmer(a.porteur, f"À faire avant le {a.echeance:%d/%m} : {a.titre}", "rappel_action",
-                           {"action": a.titre, "echeance": a.echeance, "url": reverse("actions")})
+                           {"action": a.titre, "echeance": date_format(a.echeance, "l j F"), "url": reverse("actions")})
                 setattr(a, champ, True)
             a.save(update_fields=[champ])

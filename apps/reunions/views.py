@@ -132,6 +132,9 @@ def seance(request, pk):
         "presences": r.presences.select_related("membre"),
         "saisies": r.saisies.select_related("porteur").order_by("-cree_le")[:30],
         "types": Saisie.TYPES, "autorise": services.enregistrement_autorise(r),
+        "quorum": services.quorum_atteint(r),
+        "nb_presents": r.presences.filter(present=True).count(),
+        "reste_apres": sum(p.duree_min for p in r.points.filter(statut="a_venir")),
         "debut_point": int(point.debut.timestamp() * 1000) if point and point.debut else 0,
         "duree_point": point.duree_totale_min * 60 if point else 0})
 
@@ -166,4 +169,5 @@ def compte_rendu(request, pk):
     return render(request, "reunions/compte_rendu.html", {
         "r": r, "peut_ecrire": peut_ecrire_au_syndic(request.user),
         "transcription_possible": bool(getattr(settings, "TRANSCRIPTION_SERVICE", "")),
+        "bilan": services.bilan_temps(r),
         "saisies": r.saisies.select_related("porteur", "point")})

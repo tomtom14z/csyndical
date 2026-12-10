@@ -6,8 +6,10 @@ from django.urls import path
 from django.views.static import serve
 
 from apps.accounts import views as comptes
+from apps.contrats import views as contrats
 from apps.devis import views as devis
 from apps.lettre import views as lettre
+from apps.notifications import views as notifs
 from apps.passerelle import views as passerelle
 from apps.reunions import views as reunions
 from apps.suivi import views as suivi
@@ -94,6 +96,15 @@ urlpatterns = [
     path("reunions/<int:pk>/", reunions.reunion, name="reunion"),
     path("reunions/<int:pk>/en-cours/", reunions.seance, name="seance"),
     path("reunions/<int:pk>/compte-rendu/", reunions.compte_rendu, name="compte_rendu"),
+    # Lot 5 : contrats, notifications, AG, tableau de bord du syndic
+    path("syndic/tableau/", suivi.tableau_syndic, name="tableau_syndic"),
+    path("contrats/", contrats.contrats, name="contrats"),
+    path("contrats/ajouter/", contrats.modifier, name="ajouter_contrat"),
+    path("contrats/<int:pk>/", contrats.contrat, name="contrat"),
+    path("contrats/<int:pk>/modifier/", contrats.modifier, name="modifier_contrat"),
+    path("notifications/abonner/", notifs.abonner, name="push_abonner"),
+    path("notifications/desabonner/", notifs.desabonner, name="push_desabonner"),
+    path("notifications/<int:pk>/", notifs.ouverte, name="notification_ouverte"),
     path("admin/", admin.site.urls),
 ]
 

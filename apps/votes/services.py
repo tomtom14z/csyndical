@@ -78,7 +78,8 @@ def notifier_ouverture(prop):
     for membre in membres_actifs():
         jeton = JetonVote.creer(prop, membre)
         programmer(membre, f"[{prop.discussion.dossier}] Votre avis est attendu : {prop.titre}", "vote_ouvert",
-                   {"proposition_id": prop.pk, "jeton": jeton}, repere=prop.discussion.repere)
+                   {"proposition_id": prop.pk, "jeton": jeton}, repere=prop.discussion.repere,
+                   urgent=prop.urgence)
 
 
 @transaction.atomic
@@ -272,4 +273,5 @@ def relancer():
         for membre in membres_actifs().exclude(pk__in=ont_vote):
             jeton = JetonVote.creer(prop, membre)
             programmer(membre, f"[{prop.discussion.dossier}] Rappel : votre avis est attendu", "vote_relance",
-                       {"proposition_id": prop.pk, "jeton": jeton}, repere=prop.discussion.repere)
+                       {"proposition_id": prop.pk, "jeton": jeton}, repere=prop.discussion.repere,
+                       urgent=prop.urgence)

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'contrats' %}">‹ Retour</a><h1 class="title">{{ c.objet }}</h1>{% if c.prestataire %}<p class="meta"><a href="{{ c.prestataire.get_absolute_url }}">{{ c.prestataire }}</a></p>{% endif %}</header>{% endblock %}
+{% block contenu %}
+<section class="card"><p style="font-size:1.15em;margin:0">{% if c.reconduction_tacite %}Il se renouvelle tout seul le <strong>{{ c.echeance|date:"j F Y" }}</strong>.{% else %}Il se termine le <strong>{{ c.echeance|date:"j F Y" }}</strong>.{% endif %}<br>Pour le changer, il faut agir avant le <strong>{{ c.limite_resiliation|date:"j F Y" }}</strong>{% if c.limite_resiliation < aujourd_hui %} (date passée){% endif %}.</p></section>
+<dl class="kv">{% if c.montant_annuel %}<dt>Prix par an</dt><dd>{{ c.montant_annuel|floatformat:"2g" }} € TTC{% if hausse %} ({% if hausse > 0 %}+{% endif %}{{ hausse }} % par rapport au prix d'avant){% endif %}</dd>{% endif %}
+{% if c.revision %}<dt>Révision des prix</dt><dd>{{ c.revision }}</dd>{% endif %}
+<dt>Préavis</dt><dd>{{ c.preavis_mois }} mois</dd><dt>Durée d'une période</dt><dd>{{ c.duree_mois }} mois</dd>
+{% if c.debut %}<dt>Depuis le</dt><dd>{{ c.debut|date:"j F Y" }}</dd>{% endif %}
+{% if c.dossier %}<dt>Dossier</dt><dd><a href="{{ c.dossier.get_absolute_url }}">{{ c.dossier }}</a></dd>{% endif %}
+{% if c.document %}<dt>Contrat signé</dt><dd><a href="{% url 'fichier_document' c.document.pk %}">{{ c.document }}</a></dd>{% endif %}</dl>
+{% if c.notes %}<section class="card">{{ c.notes|linebreaks }}</section>{% endif %}
+{% if c.prix.count > 1 %}<details class="card"><summary>Évolution du prix</summary><dl class="kv">{% for p in c.prix.all %}<dt>{{ p.depuis|date:"j/m/Y" }}</dt><dd>{{ p.montant_annuel|floatformat:"2g" }} €</dd>{% endfor %}</dl></details>{% endif %}
+<a class="btn" href="{% url 'modifier_contrat' c.pk %}">Modifier</a>
+{% if c.dossier %}<a class="btn" href="{% url 'nouvelle_discussion' %}?dossier={{ c.dossier.pk }}">En parler aux membres</a>{% endif %}
+{% if c.actif %}<details class="complet-seul"><summary>Le contrat est terminé</summary><form method="post">{% csrf_token %}<input type="hidden" name="action" value="arreter"><button class="btn btn-small">Ranger dans les contrats terminés</button></form></details>{% endif %}
+{% endblock %}

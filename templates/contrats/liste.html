@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'menu' %}">‹ Retour</a><h1 class="title">Contrats</h1></header>{% endblock %}
+{% block contenu %}
+<p class="intro">Les contrats qui reviennent chaque année. L'appli prévient tout le monde 3 mois puis 1 mois avant la date limite pour les changer.</p>
+<a class="btn btn-primary" href="{% url 'ajouter_contrat' %}">Ajouter un contrat</a>
+<nav class="list">{% for c in contrats %}
+<a class="row" href="{{ c.get_absolute_url }}"><span class="row-text"><strong>{{ c.objet }}</strong><span class="meta">{% if c.prestataire %}{{ c.prestataire }} · {% endif %}{% if c.montant_annuel %}{{ c.montant_annuel|floatformat:"0g" }} € par an · {% endif %}décider avant le {{ c.limite_resiliation|date:"j F Y" }}{% if c.limite_resiliation < aujourd_hui %} (passé){% endif %}</span></span><span class="chev"></span></a>
+{% empty %}<p class="row">Aucun contrat enregistré.</p>{% endfor %}</nav>
+{% if anciens %}<details><summary>Contrats terminés</summary><nav class="list">{% for c in anciens %}<a class="row" href="{{ c.get_absolute_url }}">{{ c.objet }}</a>{% endfor %}</nav></details>{% endif %}
+{% endblock %}

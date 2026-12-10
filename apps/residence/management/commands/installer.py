@@ -15,10 +15,12 @@ TACHES = [
     ("Clôture des votes", "apps.votes.services.cloturer_echeances", "I", 5, None),
     ("Relances des votes", "apps.votes.services.relancer", "I", 30, None),
     ("Relève des mails", "apps.passerelle.services.relever", "I", 3, None),
+    ("Notifications en attente", "apps.notifications.services.traiter_en_attente", "I", 5, None),
     ("Résumé quotidien", "apps.passerelle.resume.resume_quotidien", "D", None, 18),
     ("Relances du syndic proposées", "apps.syndic.services.proposer_relances", "D", None, 9),
     ("Rappel de l'envoi hebdomadaire au syndic", "apps.syndic.services.rappel_envoi_hebdomadaire", "W", None, 9),
     ("Lettre trimestrielle", "apps.lettre.services.lettre_trimestrielle", "D", None, 10),
+    ("Alertes des contrats", "apps.contrats.services.alertes_contrats", "D", None, 8),
     ("Rappels des choses à faire", "apps.suivi.services.rappels_echeances", "D", None, 8),
     ("Rappel de l'ordre du jour au syndic", "apps.reunions.services.rappel_odj", "D", None, 9),
 ]

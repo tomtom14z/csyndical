@@ -13,8 +13,8 @@ from apps.accounts.models import Membre
 from apps.discussions.models import Dossier, Message
 from apps.votes.services import RegleNonRespectee
 
-from . import services
-from .models import MODELES, Action, Attendu, Sujet
+from . import ag, services
+from .models import MODELES, Action, Attendu, RapportAG, Sujet
 
 
 def _membres():
@@ -188,5 +188,40 @@ def calendrier(request, jeton):
     return HttpResponse(services.calendrier_ics(membre, settings.SITE_URL), content_type="text/calendar; charset=utf-8")
 
 
+def _periode(request):
+    from datetime import date
+    du, au = ag.periode_par_defaut()
+    try:
+        du = date.fromisoformat(request.GET.get("du") or str(du))
+        au = date.fromisoformat(request.GET.get("au") or str(au))
+    except ValueError:
+        pass
+    return du, au
+
+
 def dossiers_ag(request):
-    return render(request, "suivi/ag.html", {"dossiers": Dossier.objects.filter(archive=False, pour_ag=True)})
+    """Préparer l'assemblée générale : bilan de l'année, exports, rapport du CS."""
+    du, au = _periode(request)
+    rapport = RapportAG.objects.first()
+    if request.method == "POST":
+        if request.POST.get("action") == "rapport":
+            from apps.assistant.client import AssistantIndisponible
+            try:
+                ag.preparer_rapport(du, au, request.user)
+                messages.success(request, "Le brouillon du rapport est prêt. Relisez-le et corrigez-le.")
+            except AssistantIndisponible as e:
+                messages.error(request, str(e))
+        elif request.POST.get("action") == "corriger" and rapport:
+            rapport.texte = request.POST.get("texte", "").strip()
+            rapport.modifie_par = request.user
+            rapport.save(update_fields=["texte", "modifie_par"])
+            messages.success(request, "C'est enregistré.")
+        return redirect(f"{request.path}?du={du}&au={au}")
+    b = ag.bilan(du, au)
+    gabarit = "suivi/ag_imprimer.html" if request.GET.get("imprimer") else "suivi/ag.html"
+    return render(request, gabarit, {**b, "rapport": rapport})
+
+
+def tableau_syndic(request):
+    return render(request, "suivi/tableau_syndic.html", {"s": ag.statistiques_syndic(),
+                                                         "imprimer": request.GET.get("imprimer")})

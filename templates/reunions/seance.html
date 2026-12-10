@@ -10,6 +10,7 @@
 <div id="depasse" hidden><p class="warnbox">Le temps est dépassé. Que fait-on ?</p>
 <form method="post" class="choix">{% csrf_token %}<button class="btn" name="action" value="prolonger">5 minutes de plus</button><button class="btn" name="action" value="reporter">Reporter à une autre fois</button><button class="btn" name="action" value="en_ligne">Continuer dans l'appli</button></form></div>
 <form method="post">{% csrf_token %}<button class="btn btn-primary" name="action" value="suivant">Point suivant</button></form>
+<p class="meta">Ensuite : {{ reste_apres }} minutes prévues pour les autres points.</p>
 </section>
 {% else %}<p class="intro">Tous les points ont été vus.</p>{% endif %}
 <section class="card"><h2 class="card-title">Noter</h2>
@@ -22,6 +23,7 @@
 <button class="btn">Noter</button></form>
 {% for s in saisies %}<p class="meta"><strong>{{ s.get_type_display }}</strong> : {{ s.texte }}{% if s.porteur %} ({{ s.porteur.prenom }}{% if s.echeance %}, {{ s.echeance|date:"j/m" }}{% endif %}){% endif %}</p>{% endfor %}
 </section>
+<p class="meta">{{ nb_presents }} présent{{ nb_presents|pluralize }}{% if quorum %} : assez de membres pour décider.{% else %} : <strong>pas assez de membres pour décider</strong> (cochez les présents ci-dessous).{% endif %}</p>
 <details class="card"><summary>Présents et enregistrement</summary>
 <form method="post" style="display:flex;flex-direction:column;gap:.4em">{% csrf_token %}<input type="hidden" name="action" value="presences">
 {% for p in presences %}<div class="row"><span class="row-text">{{ p.membre.nom_complet }}</span>

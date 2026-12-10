@@ -9,7 +9,8 @@ ONGLETS = {
     "registre": "decisions", "decision": "decisions",
     "suivi": "menu", "dossier": "menu", "sujet": "menu", "signaler": "menu", "actions": "menu",
     "echeancier": "menu", "dossiers_ag": "menu", "reunions": "menu", "reunion": "menu", "seance": "menu",
-    "compte_rendu": "menu",
+    "compte_rendu": "menu", "contrats": "menu", "contrat": "menu", "ajouter_contrat": "menu",
+    "modifier_contrat": "menu", "tableau_syndic": "syndic",
     "menu": "menu", "reglages": "menu", "membres": "menu", "aide": "menu", "a_voter": "menu",
 }
 
