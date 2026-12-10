@@ -169,7 +169,18 @@ def registre(request):
     return render(request, "votes/registre.html", {
         "decisions": qs, "annees": Decision.objects.values_list("annee", flat=True).distinct(),
         "dossiers": Dossier.objects.all(), "annee": annee, "dossier": dossier,
+        "historiques": _historiques(annee, dossier),
     })
+
+
+def _historiques(annee, dossier):
+    from apps.historique.models import DecisionHistorique
+    qs = DecisionHistorique.objects.select_related("dossier")
+    if annee:
+        qs = qs.filter(annee=annee)
+    if dossier:
+        qs = qs.filter(dossier_id=dossier)
+    return qs
 
 
 def _export_csv(qs):

@@ -8,6 +8,7 @@ from django.views.static import serve
 from apps.accounts import views as comptes
 from apps.contrats import views as contrats
 from apps.devis import views as devis
+from apps.historique import views as historique
 from apps.lettre import views as lettre
 from apps.notifications import views as notifs
 from apps.passerelle import views as passerelle
@@ -105,6 +106,10 @@ urlpatterns = [
     path("notifications/abonner/", notifs.abonner, name="push_abonner"),
     path("notifications/desabonner/", notifs.desabonner, name="push_desabonner"),
     path("notifications/<int:pk>/", notifs.ouverte, name="notification_ouverte"),
+    # Import de l'historique
+    path("historique/", historique.accueil, name="historique"),
+    path("historique/dossier/<int:pk>/", historique.lot, name="historique_lot"),
+    path("historique/documents/", historique.pieces, name="historique_pieces"),
     path("admin/", admin.site.urls),
 ]
 

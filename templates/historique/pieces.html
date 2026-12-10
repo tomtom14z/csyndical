@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'historique' %}">‹ Retour</a><h1 class="title">Documents retrouvés</h1></header>{% endblock %}
+{% block contenu %}
+<p class="intro">Chaque document rangé rejoint la bibliothèque, avec sa date et la mention « importé ».</p>
+{% for p in pieces %}<section class="card"><p style="margin:0"><strong>{{ p.nom }}</strong></p><p class="meta">{% if p.date %}{{ p.date|date:"j F Y" }}{% endif %}{% if p.lot %} · {{ p.lot }}{% endif %} · <a href="{{ p.fichier.url }}" target="_blank">ouvrir</a></p>
+<form method="post" style="display:flex;flex-direction:column;gap:.4em">{% csrf_token %}<input type="hidden" name="piece" value="{{ p.pk }}">
+<input class="field" name="titre" value="{{ p.nom }}" aria-label="Titre">
+<select class="field" name="categorie" aria-label="Catégorie">{% for v, l in categories %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+<select class="field" name="dossier" aria-label="Dossier"><option value="">{% if p.lot.dossier %}{{ p.lot.dossier }}{% else %}Sans dossier{% endif %}</option>{% for d in dossiers %}<option value="{{ d.pk }}">{{ d.titre }}</option>{% endfor %}</select>
+<div class="row2"><button class="btn btn-primary" name="action" value="ranger">Ranger</button><button class="btn" name="action" value="ecarter">Écarter</button></div></form></section>
+{% empty %}<p class="intro">Tout est rangé.</p>{% endfor %}
+{% endblock %}

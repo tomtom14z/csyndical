@@ -87,10 +87,10 @@ def image(fichier, type_mime):
 
 
 def appeler(fonction, contenu, membre=None, schema=None, recherche_web=False, ponctuel=False, effort="medium",
-            consignes=CONSIGNES):
+            consignes=CONSIGNES, modele=None):
     """Envoie une demande. `contenu` : liste de blocs (texte, documents). Renvoie le texte ou le JSON décodé."""
     verifier_disponible(ponctuel)
-    modele = settings.ASSISTANT_MODELE
+    modele = modele or settings.ASSISTANT_MODELE
     params = {
         "model": modele,
         "max_tokens": 16000,

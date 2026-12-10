@@ -2,7 +2,7 @@
 
 Application web installable (PWA) qui donne au conseil syndical un espace pour discuter, voter et garder la trace de ses décisions. Pensée d'abord pour des personnes âgées : gros boutons, grands textes, mots simples, et tout est faisable par email.
 
-Le cahier des charges et les maquettes validées font référence. Cette version contient les **lots 1 à 5**. L'import de l'historique (fait une fois, avant la mise en service) vient ensuite.
+Le cahier des charges et les maquettes validées font référence. Cette version contient les **lots 1 à 5** et l'**import de l'historique** (fait une fois, avant la mise en service).
 
 ## Ce que fait le lot 1
 
@@ -41,6 +41,12 @@ Le cahier des charges et les maquettes validées font référence. Cette version
 - « Le syndic répond-il ? » : délais, retards, relances, année par année.
 - Préparer l'AG : bilan de la période imprimable en PDF, tableau des décisions, rapport du conseil préparé par l'assistant.
 - Export complet (données + fichiers) : `python manage.py exporter`.
+
+## Import de l'historique
+
+- Export .mbox de la messagerie (et documents d'un dossier) ; les mails sont regroupés en conversations, citations et signatures retirées.
+- L'assistant écarte les mails hors sujet (petit modèle, peu coûteux), range le reste par dossier, puis rédige pour chaque dossier une synthèse neutre, les décisions retrouvées, les échanges avec le syndic et les sujets en suspens.
+- Coût estimé avant de lancer, budget séparé et plafonné. Tout reste « à vérifier » jusqu'à l'accord des membres (72 h, plusieurs dossiers à la fois). Publication sans aucun envoi : synthèse dans le dossier, décisions H-2025-001 « reconstituées à partir des archives », questions historiques, sujets dans « À trier ». Les mails eux-mêmes ne sont jamais publiés.
 
 ## Essayer sur un ordinateur (développement)
 

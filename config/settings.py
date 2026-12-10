@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "apps.reunions",
     "apps.notifications",
     "apps.contrats",
+    "apps.historique",
 ]
 
 MIDDLEWARE = [

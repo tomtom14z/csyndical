@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'historique' %}">‹ Retour</a><span class="badge">{{ l.get_statut_display }}</span><h1 class="title">{{ l.titre }}</h1>{% if l.debut %}<p class="meta">De {{ l.debut|date:"F Y" }} à {{ l.fin|date:"F Y" }} · {{ conversations|length }} conversation{{ conversations|length|pluralize }}</p>{% endif %}</header>{% endblock %}
+{% block contenu %}
+{% if l.statut == "a_verifier" %}
+<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}<input type="hidden" name="action" value="enregistrer">
+<label class="label" for="titre">Nom du dossier</label><input id="titre" class="field" name="titre" value="{{ l.titre }}">
+<label class="label" for="dossier">Ou le ranger dans un dossier qui existe déjà</label><select id="dossier" class="field" name="dossier"><option value="">Non, créer « {{ l.titre }} »</option>{% for d in dossiers %}<option value="{{ d.pk }}" {% if l.dossier_id == d.pk %}selected{% endif %}>{{ d.titre }}</option>{% endfor %}</select>
+<label class="label" for="synthese">Synthèse (vous pouvez la corriger)</label><textarea id="synthese" class="field" name="synthese" rows="16">{{ l.synthese }}</textarea>
+<button class="btn btn-primary">Enregistrer</button></form>
+{% else %}<section class="card">{{ l.synthese|linebreaks }}</section>{% endif %}
+{% if decisions %}<h2 class="sec">Décisions retrouvées</h2><p class="meta">Elles iront au registre avec un numéro H-…, « reconstituées à partir des archives ». Décochez celles qui ne sont pas de vraies décisions.</p>
+{% for e in decisions %}{% include "historique/_element.html" %}{% endfor %}{% endif %}
+{% if questions %}<h2 class="sec">Échanges avec le syndic</h2>
+{% for e in questions %}{% include "historique/_element.html" %}{% endfor %}{% endif %}
+{% if sujets %}<h2 class="sec">Sujets encore en suspens</h2><p class="meta">Ils iront dans « À trier ».</p>
+{% for e in sujets %}{% include "historique/_element.html" %}{% endfor %}{% endif %}
+{% if pieces %}<p class="meta">{{ pieces|length }} document{{ pieces|length|pluralize }} trouvé{{ pieces|length|pluralize }} dans ces mails : <a href="{% url 'historique_pieces' %}">les ranger</a>.</p>{% endif %}
+<details class="complet-seul"><summary>Conversations d'origine (titres seulement)</summary><ul>{% for c in conversations %}<li>{{ c.debut|date:"d/m/Y" }} · {{ c.sujet }} ({{ c.nb_mails }} mail{{ c.nb_mails|pluralize }}{% if c.avec_syndic %}, avec le syndic{% endif %})</li>{% endfor %}</ul></details>
+{% if l.statut == "a_verifier" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="ecarter"><button class="btn btn-small">Ne pas publier ce dossier</button></form>
+{% elif l.validation %}<a class="btn btn-primary" href="{% url 'proposition' l.validation.pk %}">Donner mon avis sur la publication</a>{% endif %}
+{% endblock %}

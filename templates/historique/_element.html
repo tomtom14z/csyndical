@@ -1,0 +1,6 @@
+<div class="card" {% if not e.garde %}style="opacity:.55"{% endif %}><p style="margin:0"><strong>{% if e.date %}{{ e.date|date:"j F Y" }} · {% endif %}{{ e.titre }}</strong></p>
+{% if e.texte and e.texte != e.titre %}<p class="meta">{{ e.texte|truncatechars:400 }}</p>{% endif %}
+{% if e.type == "question" %}{% for r in e.details.reponses %}<p class="meta">Réponse{% if r.date %} du {{ r.date }}{% endif %} : {{ r.texte|truncatechars:300 }}</p>{% endfor %}
+{% if e.details.relances %}<p class="meta">{{ e.details.relances|length }} relance{{ e.details.relances|length|pluralize }}</p>{% endif %}
+<p class="meta">{% if e.details.statut == "repondue" %}Répondue{% elif e.details.statut == "a_relancer" %}À relancer{% else %}Restée sans réponse{% endif %}</p>{% endif %}
+{% if l.statut == "a_verifier" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="element"><input type="hidden" name="element" value="{{ e.pk }}"><button class="btn btn-small">{% if e.garde %}Ne pas garder{% else %}Garder{% endif %}</button></form>{% elif not e.garde %}<p class="meta">Non gardé</p>{% endif %}</div>

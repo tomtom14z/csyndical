@@ -50,3 +50,11 @@ Une seule fois : `docker compose exec web python manage.py cles_notifications`, 
 ## Export complet
 
 `docker compose exec web python manage.py exporter /app/fichiers/export.zip` : toutes les données et tous les fichiers dans une archive, à garder hors du serveur.
+
+## Import de l'historique (une fois, avant la mise en service)
+
+1. Sur le Mac, dans Mail : ranger dans une boîte les seuls messages du conseil syndical, puis menu Boîte aux lettres > « Exporter la boîte aux lettres… ». On obtient un dossier contenant un fichier `mbox`.
+2. Dans l'appli : Menu > Historique à vérifier > « Importer un export de messagerie » (administrateur), ou en ligne de commande : `docker compose cp export.mbox web:/tmp/ && docker compose exec web python manage.py importer_historique /tmp/export.mbox --documents /tmp/documents`. Le fichier reçu par la page est effacé dès qu'il est lu.
+3. La page affiche le coût estimé de l'analyse. Un administrateur la lance avec un budget à ne pas dépasser (séparé du budget mensuel).
+4. Les membres relisent chaque dossier (synthèse, décisions retrouvées, échanges avec le syndic), puis donnent leur accord en 72 h. Rien n'est envoyé à personne pendant l'import ; le texte des mails est effacé une fois le dossier publié ou écarté.
+5. Les documents retrouvés se rangent ensuite dans la bibliothèque (« Ranger les documents retrouvés »).

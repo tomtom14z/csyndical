@@ -9,4 +9,4 @@ RUN useradd -m app && mkdir -p /data/fichiers && chown -R app /data
 USER app
 ENV MEDIA_ROOT=/data/fichiers
 EXPOSE 8000
-CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn config.wsgi -b 0.0.0.0:8000 -w 3 --timeout 60"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn config.wsgi -b 0.0.0.0:8000 -w 3 --timeout 600"]

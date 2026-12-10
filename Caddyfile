@@ -1,8 +1,13 @@
 # HTTPS automatique pour le domaine de la résidence (par exemple amiraux.app2doc.fr).
 {$DOMAINE} {
 	encode zstd gzip
-	request_body {
+	@courant not path /historique/
+	request_body @courant {
 		max_size 25MB
+	}
+	# Export de messagerie pour l'import de l'historique (une seule fois, peut être gros)
+	request_body /historique/ {
+		max_size 2GB
 	}
 	header {
 		Strict-Transport-Security "max-age=31536000"

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block entete %}<header class="top"><a class="back" href="{% url 'menu' %}">‹ Retour</a><h1 class="title">Historique à vérifier</h1></header>{% endblock %}
+{% block contenu %}
+<p class="intro">Les anciens échanges sont remis en forme par l'assistant, dossier par dossier. Rien n'est publié tant que les membres n'ont pas donné leur accord, et les mails eux-mêmes ne sont jamais publiés.</p>
+{% if imp %}
+<section class="card"><h2 class="card-title">{{ imp }}</h2>
+<dl class="kv"><dt>Où en est-on</dt><dd>{{ imp.get_statut_display }}</dd><dt>Mails lus</dt><dd>{{ imp.nb_mails }}</dd>
+<dt>Conversations</dt><dd>{{ nb_conversations }}{% if nb_ecartees %} (dont {{ nb_ecartees }} écartées : personnelles ou hors sujet){% endif %}</dd>
+<dt>Coût estimé</dt><dd>{{ imp.estimation_eur }} €</dd>{% if imp.budget_eur %}<dt>Budget accepté</dt><dd>{{ imp.budget_eur }} € (dépensé : {{ depense|floatformat:2 }} €)</dd>{% endif %}</dl>
+{% if imp.erreur %}<p class="erreur">{{ imp.erreur }}</p>{% endif %}
+{% if imp.statut == "prepare" and user.est_admin_technique and imp.nb_mails %}
+<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}<input type="hidden" name="action" value="analyser">
+<label class="label" for="budget">Budget à ne pas dépasser (€), hors budget mensuel</label><input id="budget" class="field" name="budget" inputmode="decimal" placeholder="Par défaut : estimation + 50 %">
+<button class="btn btn-primary">Lancer l'analyse par l'assistant</button></form>{% endif %}
+{% if imp.statut == "analyse" %}<p class="meta">L'assistant travaille. Revenez dans un moment.</p>{% endif %}
+</section>
+{% endif %}
+{% if lots %}
+<form method="post" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}<input type="hidden" name="action" value="soumettre">
+<nav class="list">{% for l in lots %}
+<div class="row">{% if l.statut == "a_verifier" %}<input type="checkbox" name="lots" value="{{ l.pk }}" aria-label="Choisir {{ l.titre }}" style="width:1.5em;height:1.5em">{% endif %}
+<a class="row-text" href="{{ l.get_absolute_url }}" style="text-decoration:none;color:inherit"><strong>{{ l.titre }}</strong><span class="meta">{{ l.get_statut_display }}{% if l.debut %} · {{ l.debut|date:"Y" }}{% if l.fin and l.fin.year != l.debut.year %}–{{ l.fin|date:"Y" }}{% endif %}{% endif %}{% if l.dossier %} · dossier existant{% endif %}</span></a></div>
+{% endfor %}</nav>
+{% if a_verifier %}<button class="btn btn-primary">Demander l'accord des membres pour les dossiers cochés (72 h)</button>{% endif %}
+</form>{% endif %}
+{% if nb_pieces %}<a class="btn" href="{% url 'historique_pieces' %}">Ranger les documents retrouvés ({{ nb_pieces }})</a>{% endif %}
+{% if user.est_admin_technique %}<details class="card complet-seul"><summary>Importer un export de messagerie (.mbox)</summary>
+<p class="meta">Sur Mac, dans Mail : sélectionner la boîte (ou un dossier où l'on a rangé les seuls messages du conseil), menu Boîte aux lettres, « Exporter la boîte aux lettres… ».</p>
+<form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:.5em">{% csrf_token %}<input type="hidden" name="action" value="mbox">
+<input class="field" type="file" name="fichier" aria-label="Fichier .mbox"><button class="btn">Envoyer le fichier</button></form></details>{% endif %}
+{% endblock %}
